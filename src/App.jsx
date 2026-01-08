@@ -57,8 +57,10 @@ const getWallpaperStyle = (wallpaperId) => {
 }
 
 function App() {
-  const [isBooting, setIsBooting] = useState(true)
-  const [bootPhase, setBootPhase] = useState('bios') // 'bios', 'loading', 'starting', 'done'
+  // Check if user has visited before - skip boot sequence for returning visitors
+  const hasVisitedBefore = localStorage.getItem('hasVisitedPortfolio')
+  const [isBooting, setIsBooting] = useState(!hasVisitedBefore)
+  const [bootPhase, setBootPhase] = useState(hasVisitedBefore ? 'done' : 'bios') // 'bios', 'loading', 'starting', 'done'
   const [openWindows, setOpenWindows] = useState([])
   const [activeWindowId, setActiveWindowId] = useState(null)
   const [windowStates, setWindowStates] = useState({})
@@ -306,6 +308,12 @@ function App() {
     setContextMenu(null)
   }, [])
 
+  // Handle boot completion - mark as visited for future skipping
+  const handleBootComplete = useCallback(() => {
+    localStorage.setItem('hasVisitedPortfolio', 'true')
+    setIsBooting(false)
+  }, [])
+
   // Show boot screen
   if (isBooting) {
     return (
@@ -326,7 +334,7 @@ function App() {
           <div className="crt-glitch"></div>
           <div className="power-led"></div>
           <BootScreen 
-            onBootComplete={() => setIsBooting(false)} 
+            onBootComplete={handleBootComplete} 
             onPhaseChange={setBootPhase}
           />
         </div>
