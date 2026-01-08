@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- Windows 98 Mail/Inbox Icon - Pixel Perfect Envelope -->
+  
+  <!-- Envelope body (cream/light yellow color like Win98) -->
+  <rect x="2" y="8" width="28" height="18" fill="#FFFFC8"/>
+  
+  <!-- Body highlight (top-left bevel) -->
+  <rect x="2" y="8" width="28" height="1" fill="#FFFFEE"/>
+  <rect x="2" y="8" width="1" height="18" fill="#FFFFEE"/>
+  
+  <!-- Body shadow (bottom-right bevel) -->
+  <rect x="2" y="25" width="28" height="1" fill="#C0A000"/>
+  <rect x="29" y="8" width="1" height="18" fill="#C0A000"/>
+  
+  <!-- Envelope flap (darker cream triangle) -->
+  <polygon points="2,8 16,18 30,8" fill="#E8E080"/>
+  
+  <!-- Flap highlight -->
+  <line x1="3" y1="9" x2="16" y2="17" stroke="#FFFFEE" stroke-width="1"/>
+  
+  <!-- Flap shadow -->
+  <line x1="16" y1="17" x2="29" y2="9" stroke="#C0A000" stroke-width="1"/>
+  
+  <!-- Bottom fold creases -->
+  <line x1="2" y1="26" x2="10" y2="18" stroke="#C0A000" stroke-width="1"/>
+  <line x1="30" y1="26" x2="22" y2="18" stroke="#C0A000" stroke-width="1"/>
+  
+  <!-- Black outline -->
+  <rect x="1" y="7" width="30" height="1" fill="#000000"/>
+  <rect x="1" y="8" width="1" height="19" fill="#000000"/>
+  <rect x="1" y="26" width="30" height="1" fill="#000000"/>
+  <rect x="30" y="8" width="1" height="18" fill="#000000"/>
+  
+  <!-- Stamp area (small red rectangle) -->
+  <rect x="24" y="10" width="4" height="5" fill="#FF0000"/>
+  <rect x="24" y="10" width="4" height="1" fill="#FF8080"/>
+  <rect x="24" y="10" width="1" height="5" fill="#FF8080"/>
+  <rect x="27" y="10" width="1" height="5" fill="#800000"/>
+  <rect x="24" y="14" width="4" height="1" fill="#800000"/>
+</svg>

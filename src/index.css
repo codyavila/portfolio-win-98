@@ -1,0 +1,1685 @@
+/* Classic Windows 95 Pixel Font - imported from CDNFonts */
+@import url('https://fonts.cdnfonts.com/css/w95fa');
+
+/* Hide native cursor inside CRT container - we use a custom DOM cursor instead */
+.crt-container,
+.crt-container * {
+  cursor: none !important;
+}
+
+/* Custom cursor element - positioned to receive CRT effects */
+.custom-cursor {
+  position: absolute;
+  pointer-events: none;
+  z-index: 990; /* Just below CRT overlay effects (995+) so it gets the CRT treatment */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  -webkit-font-smoothing: none;
+}
+
+.custom-cursor svg {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.crt-container input[type="text"], 
+.crt-container textarea {
+  cursor: text;
+}
+
+.crt-container .resize-n, 
+.crt-container .resize-s { cursor: ns-resize !important; }
+.crt-container .resize-e, 
+.crt-container .resize-w { cursor: ew-resize !important; }
+.crt-container .resize-ne, 
+.crt-container .resize-sw { cursor: nesw-resize !important; }
+.crt-container .resize-nw, 
+.crt-container .resize-se { cursor: nwse-resize !important; }
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #000000;
+}
+
+#root {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+/* ================================
+   LIQUID GLASS AMBIENT GLOW SYSTEM
+   Real-time color sampling inspired by YouTube Ambient Mode
+   ================================ */
+
+/* Register CSS custom properties for smooth transitions */
+@property --color {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: rgb(0, 128, 128);
+}
+
+@property --color-primary {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: rgb(0, 128, 128);
+}
+
+@property --color-secondary {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: rgb(0, 128, 128);
+}
+
+@property --color-top {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: rgb(0, 128, 128);
+}
+
+@property --color-left {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: rgb(0, 128, 128);
+}
+
+@property --color-right {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: rgb(0, 128, 128);
+}
+
+/* Ambient glow wrapper - extends beyond viewport for full bleed effect */
+.ambient-glow-wrapper {
+  position: fixed;
+  top: -350px;
+  left: -350px;
+  right: -350px;
+  bottom: -350px;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Hide glow during boot sequence */
+.ambient-glow-wrapper.booting {
+  opacity: 0;
+}
+
+/* Base diffuse layer - samples from center and edges */
+.ambient-base-layer {
+  position: absolute;
+  inset: 0;
+  --color-primary: rgb(0, 128, 128);
+  --color-secondary: rgb(0, 128, 128);
+  --color-top: rgb(0, 128, 128);
+  --color-left: rgb(0, 128, 128);
+  --color-right: rgb(0, 128, 128);
+  background: 
+    /* Top edge - from topCenter sample */
+    radial-gradient(
+      ellipse 140% 70% at 50% 0%,
+      color-mix(in srgb, var(--color-top) 45%, transparent) 0%,
+      color-mix(in srgb, var(--color-top) 20%, transparent) 35%,
+      transparent 70%
+    ),
+    /* Bottom edge - from bottomCenter sample */
+    radial-gradient(
+      ellipse 120% 60% at 50% 100%,
+      color-mix(in srgb, var(--color-secondary) 40%, transparent) 0%,
+      color-mix(in srgb, var(--color-secondary) 15%, transparent) 40%,
+      transparent 70%
+    ),
+    /* Left edge - from centerLeft sample */
+    radial-gradient(
+      ellipse 60% 100% at 0% 50%,
+      color-mix(in srgb, var(--color-left) 35%, transparent) 0%,
+      color-mix(in srgb, var(--color-left) 12%, transparent) 45%,
+      transparent 70%
+    ),
+    /* Right edge - from centerRight sample */
+    radial-gradient(
+      ellipse 60% 100% at 100% 50%,
+      color-mix(in srgb, var(--color-right) 35%, transparent) 0%,
+      color-mix(in srgb, var(--color-right) 12%, transparent) 45%,
+      transparent 70%
+    ),
+    /* Center glow - from center sample */
+    radial-gradient(
+      ellipse 80% 80% at 50% 50%,
+      color-mix(in srgb, var(--color-primary) 20%, transparent) 0%,
+      color-mix(in srgb, var(--color-primary) 8%, transparent) 40%,
+      transparent 70%
+    );
+  filter: blur(150px);
+  opacity: 0.95;
+  /* Transition the custom properties for smooth color changes */
+  transition: 
+    --color-primary 3s cubic-bezier(0.25, 0.1, 0.25, 1),
+    --color-secondary 3s cubic-bezier(0.25, 0.1, 0.25, 1),
+    --color-top 3s cubic-bezier(0.25, 0.1, 0.25, 1),
+    --color-left 3s cubic-bezier(0.25, 0.1, 0.25, 1),
+    --color-right 3s cubic-bezier(0.25, 0.1, 0.25, 1);
+  will-change: --color-primary, --color-secondary, --color-top, --color-left, --color-right;
+}
+
+/* ================================
+   CORNER BLOBS - Sample from screen corners
+   ================================ */
+.ambient-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(200px);
+  opacity: 0.8;
+  --color: rgb(0, 128, 128);
+  /* Transition the custom property for smooth color changes */
+  transition: --color 3s cubic-bezier(0.25, 0.1, 0.25, 1);
+  will-change: --color, transform;
+  mix-blend-mode: screen;
+}
+
+/* Top-left corner blob */
+.ambient-blob-tl {
+  top: -10%;
+  left: -10%;
+  width: 50%;
+  height: 45%;
+  background: radial-gradient(
+    ellipse 100% 100% at 30% 30%,
+    color-mix(in srgb, var(--color) 75%, transparent) 0%,
+    color-mix(in srgb, var(--color) 40%, transparent) 30%,
+    color-mix(in srgb, var(--color) 15%, transparent) 55%,
+    transparent 75%
+  );
+  animation: cornerFloat1 28s ease-in-out infinite;
+}
+
+/* Top-right corner blob */
+.ambient-blob-tr {
+  top: -10%;
+  right: -10%;
+  width: 50%;
+  height: 45%;
+  background: radial-gradient(
+    ellipse 100% 100% at 70% 30%,
+    color-mix(in srgb, var(--color) 75%, transparent) 0%,
+    color-mix(in srgb, var(--color) 40%, transparent) 30%,
+    color-mix(in srgb, var(--color) 15%, transparent) 55%,
+    transparent 75%
+  );
+  animation: cornerFloat2 32s ease-in-out infinite;
+  animation-delay: -8s;
+}
+
+/* Bottom-left corner blob */
+.ambient-blob-bl {
+  bottom: -10%;
+  left: -10%;
+  width: 50%;
+  height: 45%;
+  background: radial-gradient(
+    ellipse 100% 100% at 30% 70%,
+    color-mix(in srgb, var(--color) 70%, transparent) 0%,
+    color-mix(in srgb, var(--color) 35%, transparent) 32%,
+    color-mix(in srgb, var(--color) 12%, transparent) 55%,
+    transparent 75%
+  );
+  animation: cornerFloat3 30s ease-in-out infinite;
+  animation-delay: -15s;
+}
+
+/* Bottom-right corner blob */
+.ambient-blob-br {
+  bottom: -10%;
+  right: -10%;
+  width: 50%;
+  height: 45%;
+  background: radial-gradient(
+    ellipse 100% 100% at 70% 70%,
+    color-mix(in srgb, var(--color) 70%, transparent) 0%,
+    color-mix(in srgb, var(--color) 35%, transparent) 32%,
+    color-mix(in srgb, var(--color) 12%, transparent) 55%,
+    transparent 75%
+  );
+  animation: cornerFloat4 26s ease-in-out infinite;
+  animation-delay: -20s;
+}
+
+/* Very slow, subtle corner floating animations */
+@keyframes cornerFloat1 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(2%, 3%) scale(1.03);
+  }
+  66% {
+    transform: translate(-1%, 1%) scale(0.98);
+  }
+}
+
+@keyframes cornerFloat2 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  40% {
+    transform: translate(-2%, 2%) scale(1.02);
+  }
+  70% {
+    transform: translate(1%, -1%) scale(0.99);
+  }
+}
+
+@keyframes cornerFloat3 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  35% {
+    transform: translate(3%, -2%) scale(1.04);
+  }
+  65% {
+    transform: translate(-2%, 1%) scale(0.97);
+  }
+}
+
+@keyframes cornerFloat4 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  45% {
+    transform: translate(-3%, -2%) scale(1.02);
+  }
+  80% {
+    transform: translate(2%, 1%) scale(0.98);
+  }
+}
+
+/* ================================
+   EDGE GLOW LAYERS - Sample from edge centers
+   ================================ */
+.ambient-edge {
+  position: absolute;
+  filter: blur(120px);
+  opacity: 0.75;
+  --color: rgb(0, 128, 128);
+  /* Transition the custom property for smooth color changes */
+  transition: --color 3.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+  will-change: --color;
+}
+
+.ambient-edge-top {
+  top: -120px;
+  left: 15%;
+  right: 15%;
+  height: 320px;
+  background: radial-gradient(
+    ellipse 100% 100% at 50% 0%,
+    color-mix(in srgb, var(--color) 85%, transparent) 0%,
+    color-mix(in srgb, var(--color) 45%, transparent) 28%,
+    color-mix(in srgb, var(--color) 15%, transparent) 55%,
+    transparent 80%
+  );
+  animation: edgeBreath 12s ease-in-out infinite;
+}
+
+.ambient-edge-bottom {
+  bottom: -100px;
+  left: 10%;
+  right: 10%;
+  height: 280px;
+  background: radial-gradient(
+    ellipse 100% 100% at 50% 100%,
+    color-mix(in srgb, var(--color) 80%, transparent) 0%,
+    color-mix(in srgb, var(--color) 40%, transparent) 30%,
+    color-mix(in srgb, var(--color) 12%, transparent) 58%,
+    transparent 80%
+  );
+  animation: edgeBreath 14s ease-in-out infinite;
+  animation-delay: -4s;
+}
+
+.ambient-edge-left {
+  left: -100px;
+  top: 15%;
+  bottom: 15%;
+  width: 300px;
+  background: radial-gradient(
+    ellipse 100% 80% at 0% 50%,
+    color-mix(in srgb, var(--color) 80%, transparent) 0%,
+    color-mix(in srgb, var(--color) 38%, transparent) 32%,
+    color-mix(in srgb, var(--color) 10%, transparent) 60%,
+    transparent 80%
+  );
+  animation: edgeBreath 13s ease-in-out infinite;
+  animation-delay: -7s;
+}
+
+.ambient-edge-right {
+  right: -100px;
+  top: 15%;
+  bottom: 15%;
+  width: 300px;
+  background: radial-gradient(
+    ellipse 100% 80% at 100% 50%,
+    color-mix(in srgb, var(--color) 80%, transparent) 0%,
+    color-mix(in srgb, var(--color) 38%, transparent) 32%,
+    color-mix(in srgb, var(--color) 10%, transparent) 60%,
+    transparent 80%
+  );
+  animation: edgeBreath 15s ease-in-out infinite;
+  animation-delay: -10s;
+}
+
+/* Slow breathing animation for edges */
+@keyframes edgeBreath {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.02);
+  }
+}
+
+/* ================================
+   CENTER GLOW - Overall ambient presence
+   ================================ */
+.ambient-center-glow {
+  position: absolute;
+  top: 20%;
+  left: 20%;
+  right: 20%;
+  bottom: 20%;
+  border-radius: 50%;
+  filter: blur(180px);
+  opacity: 0.5;
+  --color: rgb(0, 128, 128);
+  background: radial-gradient(
+    ellipse 100% 100% at 50% 50%,
+    color-mix(in srgb, var(--color) 60%, transparent) 0%,
+    color-mix(in srgb, var(--color) 25%, transparent) 35%,
+    color-mix(in srgb, var(--color) 8%, transparent) 60%,
+    transparent 80%
+  );
+  /* Transition the custom property for smooth color changes */
+  transition: --color 4s cubic-bezier(0.25, 0.1, 0.25, 1);
+  animation: centerPulse 20s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+
+@keyframes centerPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.05);
+  }
+}
+
+body {
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 14px;
+  /* Disable font smoothing for that crisp pixelated look */
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: unset;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+}
+
+/* 4:3 Aspect Ratio Container */
+.crt-container {
+  aspect-ratio: 4 / 3;
+  max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 40px);
+  width: auto;
+  height: calc(100vh - 40px);
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  border-radius: 8px;
+  /* Slight barrel distortion feel - subtle scaling at edges */
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+/* Monitor bezel frame */
+.monitor-frame {
+  position: absolute;
+  inset: -12px;
+  border-radius: 16px;
+  z-index: -1;
+  /* Bezel gradient - dark plastic/CRT housing look */
+  background: linear-gradient(
+    145deg,
+    #2d2d2d 0%,
+    #1a1a1a 30%,
+    #0d0d0d 70%,
+    #0a0a0a 100%
+  );
+  /* Bezel depth and edge highlights */
+  box-shadow:
+    /* Outer edge highlight - plastic sheen */
+    inset 1px 1px 0 rgba(255, 255, 255, 0.1),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.03),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.4),
+    /* Inner screen recess - deep inset where glass meets frame */
+    inset 0 0 0 12px #050505,
+    inset 0 0 30px 12px rgba(0, 0, 0, 0.9),
+    /* Outer shadow for depth - monitor sitting on desk */
+    0 12px 40px rgba(0, 0, 0, 0.7),
+    0 4px 12px rgba(0, 0, 0, 0.5),
+    /* Screen glow bleeding through - dynamic based on content */
+    0 0 80px rgba(0, 128, 128, 0.25),
+    0 0 120px rgba(0, 128, 128, 0.15),
+    0 0 200px rgba(0, 128, 128, 0.08);
+}
+
+/* Inner screen border - the actual CRT edge */
+.screen-border {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 1000;
+  /* Screen edge bevel - deeper recess */
+  box-shadow:
+    inset 3px 3px 6px rgba(0, 0, 0, 0.7),
+    inset -2px -2px 4px rgba(255, 255, 255, 0.04),
+    inset 0 0 40px rgba(0, 0, 0, 0.5),
+    inset 0 0 80px rgba(0, 0, 0, 0.3);
+  /* Glass-like screen border */
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ================================
+   CRT EFFECT LAYER SYSTEM
+   ================================
+   All patterns use whole-pixel values to prevent moiré.
+   
+   Layer order (z-index):
+   995  - Chromatic aberration edges (on .crt-aberration)
+   996  - Warm color temperature (on .crt-warmth)
+   997  - Noise overlay (on .crt-noise)
+   998  - Curvature vignette (on crt-container::before)
+   999  - Screen curvature glow (on crt-container::after)  
+   1000 - Screen border
+   1001 - Scanlines container
+   1002 - RGB shadow mask (on .crt-rgb-mask)
+   1003 - Phosphor glow (on .crt-glow)
+   1004 - Screen reflection (on .crt-reflection)
+   1005 - Scan beam (on .crt-scanbeam)
+   1007 - H-sync glitch (on .crt-glitch)
+   ================================ */
+
+/* CRT Scanlines Effect - 4K compatible */
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1001;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Main scanlines - 4px pattern for 4K compatibility (divides evenly into 2160) */
+.crt-scanlines::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* 4px repeat pattern - 2px line, 2px gap */
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.08) 2px,
+    rgba(0, 0, 0, 0.08) 4px
+  );
+  pointer-events: none;
+}
+
+/* Top/bottom edge darkening */
+.crt-scanlines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.06) 0%,
+    transparent 2%,
+    transparent 98%,
+    rgba(0, 0, 0, 0.06) 100%
+  );
+  pointer-events: none;
+}
+
+
+/* CRT warm color temperature overlay */
+.crt-warmth {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 996;
+  border-radius: 8px;
+  overflow: hidden;
+  /* Very subtle warm tint like old CRT phosphors */
+  background: linear-gradient(
+    180deg,
+    rgba(255, 248, 240, 0.02) 0%,
+    rgba(255, 245, 235, 0.015) 50%,
+    rgba(255, 250, 245, 0.02) 100%
+  );
+  mix-blend-mode: overlay;
+}
+
+/* CRT Power-on animation */
+.crt-container {
+  animation: crtPowerOn 0.8s cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+
+@keyframes crtPowerOn {
+  0% {
+    filter: brightness(0) saturate(0);
+    transform: scaleY(0.005) scaleX(0.8);
+  }
+  20% {
+    filter: brightness(0.5) saturate(0.3);
+    transform: scaleY(0.005) scaleX(0.9);
+  }
+  40% {
+    filter: brightness(1.5) saturate(0.5);
+    transform: scaleY(0.02) scaleX(1);
+  }
+  50% {
+    filter: brightness(2) saturate(0.7);
+    transform: scaleY(0.5) scaleX(1);
+  }
+  70% {
+    filter: brightness(1.2) saturate(0.9);
+    transform: scaleY(1.02) scaleX(1);
+  }
+  85% {
+    filter: brightness(1.05) saturate(1);
+    transform: scaleY(0.99) scaleX(1);
+  }
+  100% {
+    filter: brightness(1) saturate(1);
+    transform: scaleY(1) scaleX(1);
+  }
+}
+
+/* Static noise overlay - very subtle film grain */
+.crt-noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 997;
+  border-radius: 8px;
+  overflow: hidden;
+  opacity: 0.025;
+  mix-blend-mode: overlay;
+}
+
+.crt-noise::before {
+  content: '';
+  position: absolute;
+  inset: -100%;
+  /* Use a larger base frequency to avoid moiré */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  animation: noiseMove 0.3s steps(4) infinite;
+}
+
+@keyframes noiseMove {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-5px, -5px); }
+  50% { transform: translate(5px, 3px); }
+  75% { transform: translate(-3px, 5px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* RGB Shadow Mask - 4K compatible aperture grille */
+.crt-rgb-mask {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1002;
+  border-radius: 8px;
+  overflow: hidden;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+}
+
+.crt-rgb-mask::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* 6px RGB stripe pattern (2px per color) - 4K compatible */
+  background: repeating-linear-gradient(
+    to right,
+    rgba(255, 0, 0, 1) 0px,
+    rgba(255, 0, 0, 1) 2px,
+    rgba(0, 255, 0, 1) 2px,
+    rgba(0, 255, 0, 1) 4px,
+    rgba(0, 0, 255, 1) 4px,
+    rgba(0, 0, 255, 1) 6px
+  );
+}
+
+/* Phosphor glow / bloom effect - no blur for pixel-perfect */
+.crt-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1003;
+  border-radius: 8px;
+  overflow: hidden;
+  mix-blend-mode: screen;
+  opacity: 0.1;
+  /* Multi-layer glow for depth - no blur */
+  background: 
+    radial-gradient(
+      ellipse 80% 80% at center,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.04) 40%,
+      transparent 70%
+    );
+}
+
+/* Screen reflection / glare - enhanced with multiple reflections */
+.crt-reflection {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1004;
+  border-radius: 8px;
+  overflow: hidden;
+  /* Multi-layer glass reflection */
+  background: 
+    /* Primary top-left window reflection */
+    radial-gradient(
+      ellipse 60% 40% at 20% 15%,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.02) 40%,
+      transparent 60%
+    ),
+    /* Secondary smaller reflection */
+    radial-gradient(
+      ellipse 30% 20% at 75% 25%,
+      rgba(255, 255, 255, 0.03) 0%,
+      transparent 50%
+    ),
+    /* Curved glass edge highlight - top */
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.04) 0%,
+      transparent 8%
+    ),
+    /* Curved glass edge highlight - left */
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.02) 0%,
+      transparent 5%
+    ),
+    /* Overall subtle sheen */
+    linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.02) 0%,
+      transparent 30%,
+      transparent 70%,
+      rgba(255, 255, 255, 0.01) 100%
+    );
+}
+
+/* Moving scan beam effect - enhanced with glow */
+.crt-scanbeam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1005;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.crt-scanbeam::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.008) 45%,
+    rgba(255, 255, 255, 0.015) 50%,
+    rgba(255, 255, 255, 0.008) 55%,
+    transparent 100%
+  );
+  animation: scanbeam 8s linear infinite;
+  opacity: 0.5;
+}
+
+@keyframes scanbeam {
+  0% { top: -100px; }
+  100% { top: 100%; }
+}
+
+@keyframes screenJitter {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(1px, 0); }
+  50% { transform: translate(0, 0); }
+  75% { transform: translate(-1px, 0); }
+}
+
+/* Chromatic aberration on text content - pixel values only */
+/* Exclude taskbar, start menu, and menus from this effect */
+.crt-container .desktop-area * {
+  text-shadow: 
+    1px 0 0 rgba(255, 0, 0, 0.03),
+    -1px 0 0 rgba(0, 255, 255, 0.03);
+}
+
+/* Horizontal sync glitch layer */
+.crt-glitch {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1007;
+  border-radius: 8px;
+  overflow: hidden;
+  opacity: 0;
+  animation: hSyncGlitch 15s linear infinite;
+}
+
+.crt-glitch::before {
+  content: '';
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.1) 20%,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 255, 255, 0.1) 80%,
+    transparent 100%
+  );
+  top: var(--glitch-y, 50%);
+  transform: translateX(var(--glitch-x, 0));
+}
+
+@keyframes hSyncGlitch {
+  0%, 100% { opacity: 0; --glitch-y: 20%; --glitch-x: 0; }
+  2% { opacity: 0; }
+  2.1% { opacity: 0.3; --glitch-y: 23%; --glitch-x: 2px; }
+  2.15% { opacity: 0.4; --glitch-y: 24%; --glitch-x: -1px; }
+  2.2% { opacity: 0; --glitch-y: 25%; --glitch-x: 0; }
+  65% { opacity: 0; }
+  65.1% { opacity: 0.25; --glitch-y: 67%; --glitch-x: 1px; }
+  65.15% { opacity: 0; }
+}
+
+/* Screen edge color fringing - like a misaligned CRT */
+.crt-aberration {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 995;
+  border-radius: 8px;
+  overflow: hidden;
+  mix-blend-mode: screen;
+  opacity: 0.2;
+}
+
+.crt-aberration::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Edge color fringing */
+  box-shadow:
+    /* Left edge - red shift */
+    inset 3px 0 4px -2px rgba(255, 0, 0, 0.15),
+    /* Right edge - cyan shift */
+    inset -3px 0 4px -2px rgba(0, 255, 255, 0.15),
+    /* Top edge - slight magenta */
+    inset 0 2px 4px -2px rgba(255, 0, 255, 0.08),
+    /* Bottom edge - slight green */
+    inset 0 -2px 4px -2px rgba(0, 255, 0, 0.08);
+}
+
+/* CRT screen curvature - subtle vignette */
+.crt-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  /* Subtle vignette - not too dark at edges */
+  background: radial-gradient(
+    ellipse 90% 90% at center,
+    transparent 0%,
+    transparent 60%,
+    rgba(0, 0, 0, 0.05) 75%,
+    rgba(0, 0, 0, 0.15) 90%,
+    rgba(0, 0, 0, 0.25) 100%
+  );
+  pointer-events: none;
+  z-index: 998;
+}
+
+/* CRT screen curvature glow - inner glow for depth + chromatic aberration */
+.crt-container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  /* Corner chromatic aberration - more pronounced */
+  background: 
+    /* Top-left red fringe */
+    radial-gradient(
+      ellipse 80% 80% at 0% 0%,
+      rgba(255, 0, 0, 0.04) 0%,
+      rgba(255, 50, 0, 0.02) 30%,
+      transparent 50%
+    ),
+    /* Top-right cyan fringe */
+    radial-gradient(
+      ellipse 80% 80% at 100% 0%,
+      rgba(0, 255, 255, 0.04) 0%,
+      rgba(0, 200, 255, 0.02) 30%,
+      transparent 50%
+    ),
+    /* Bottom-left cyan fringe */
+    radial-gradient(
+      ellipse 80% 80% at 0% 100%,
+      rgba(0, 255, 255, 0.04) 0%,
+      rgba(0, 200, 255, 0.02) 30%,
+      transparent 50%
+    ),
+    /* Bottom-right red fringe */
+    radial-gradient(
+      ellipse 80% 80% at 100% 100%,
+      rgba(255, 0, 0, 0.04) 0%,
+      rgba(255, 50, 0, 0.02) 30%,
+      transparent 50%
+    ),
+    /* Edge color cast - slight warm tint at edges */
+    radial-gradient(
+      ellipse at center,
+      transparent 50%,
+      rgba(40, 20, 0, 0.05) 90%,
+      rgba(40, 20, 0, 0.1) 100%
+    ),
+    /* Center glow - simulates electron beam focus */
+    radial-gradient(
+      ellipse 70% 70% at center,
+      rgba(255, 255, 255, 0.02) 0%,
+      transparent 50%
+    );
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* Screen edge inner shadow - simulates recessed glass */
+.screen-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  box-shadow:
+    /* Deep inner shadow for glass depth */
+    inset 0 0 60px rgba(0, 0, 0, 0.4),
+    inset 0 0 120px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+/* Power LED indicator */
+.power-led {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00cc00;
+  box-shadow: 
+    0 0 6px #00ff00,
+    0 0 12px rgba(0, 255, 0, 0.5),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+  animation: ledPulse 3s ease-in-out infinite;
+  z-index: 2;
+}
+
+@keyframes ledPulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 
+      0 0 6px #00ff00,
+      0 0 12px rgba(0, 255, 0, 0.5),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+  }
+  50% {
+    opacity: 0.85;
+    box-shadow: 
+      0 0 4px #00cc00,
+      0 0 8px rgba(0, 255, 0, 0.3),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* When height is the constraint, use full height */
+@media (min-aspect-ratio: 4/3) {
+  .crt-container {
+    height: 100vh;
+    width: auto;
+  }
+}
+
+/* When width is the constraint, use full width */
+@media (max-aspect-ratio: 4/3) {
+  .crt-container {
+    width: 100vw;
+    height: auto;
+  }
+}
+
+/* Classic Windows 95 desktop */
+.desktop {
+  width: 100%;
+  height: 100%;
+  background-color: #008080; /* Default teal, can be overridden by inline style */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.3s ease, background 0.3s ease;
+  border-radius: 6px;
+  /* Subtle inner glow to simulate phosphor illumination */
+  box-shadow: inset 0 0 100px rgba(255, 255, 255, 0.03);
+}
+
+.desktop-area {
+  flex: 1;
+  position: relative;
+  padding: 8px;
+  overflow: hidden;
+}
+
+/* Desktop icons area */
+.desktop-icons {
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+
+/* Individual desktop icon */
+.desktop-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 90px;
+  cursor: pointer;
+  padding: 6px;
+  border: 1px solid transparent;
+  user-select: none;
+  position: absolute;
+}
+
+.desktop-icon:hover {
+  background-color: rgba(0, 0, 128, 0.3);
+}
+
+.desktop-icon.selected {
+  background-color: #000080;
+}
+
+.desktop-icon.selected .icon-label {
+  background-color: #000080;
+  color: white;
+}
+
+.desktop-icon.dragging {
+  z-index: 1000;
+  cursor: grabbing;
+}
+
+/* Windows 95 style icon drag - stippled outline */
+.desktop-icon.dragging .icon-image,
+.desktop-icon.dragging img {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+
+.desktop-icon.dragging::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Stippled pattern - Win95 XOR style */
+  background: 
+    repeating-conic-gradient(
+      #000 0% 25%, 
+      transparent 0% 50%
+    );
+  background-size: 2px 2px;
+  /* Clip to just show as border outline */
+  -webkit-mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0);
+  mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 2px;
+  pointer-events: none;
+}
+
+/* Grid snap preview - Windows 95 stippled style */
+.grid-preview {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  pointer-events: none;
+  z-index: 1;
+  /* Stippled pattern - Win95 XOR style */
+  background: 
+    repeating-conic-gradient(
+      #fff 0% 25%, 
+      transparent 0% 50%
+    );
+  background-size: 2px 2px;
+  /* Clip to just show as border outline */
+  -webkit-mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0);
+  mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 2px;
+}
+
+.desktop-icon img,
+.desktop-icon .icon-image {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  -ms-interpolation-mode: nearest-neighbor;
+  margin-bottom: 6px;
+}
+
+/* Ensure SVG icons scale properly */
+.desktop-icon img {
+  pointer-events: none;
+}
+
+.icon-label {
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 14px;
+  color: white;
+  text-align: center;
+  text-shadow: 1px 1px 1px black;
+  word-wrap: break-word;
+  max-width: 85px;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+/* Selection box (rubber band) */
+.selection-box {
+  position: absolute;
+  border: 1px dotted #ffffff;
+  background-color: rgba(0, 0, 128, 0.3);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Taskbar styles */
+.taskbar {
+  height: 40px;
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  display: flex;
+  align-items: center;
+  padding: 3px 6px;
+  gap: 6px;
+  position: relative;
+  z-index: 500;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.start-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-weight: bold;
+  padding: 4px 10px;
+  font-size: 14px;
+  height: 32px;
+  border: 2px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  background-color: #c0c0c0;
+  cursor: pointer;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.start-button:active,
+.start-button.active {
+  border-color: #808080 #ffffff #ffffff #808080;
+  padding: 5px 9px 3px 11px;
+}
+
+.start-button img {
+  width: 22px;
+  height: 22px;
+  image-rendering: pixelated;
+}
+
+.taskbar-divider {
+  width: 2px;
+  height: 32px;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  margin: 0 4px;
+}
+
+.taskbar-windows {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  margin-left: 4px;
+  overflow: hidden;
+}
+
+.taskbar-window-button {
+  min-width: 160px;
+  max-width: 220px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 14px;
+  text-align: left;
+  overflow: hidden;
+  background-color: #c0c0c0;
+  border: 2px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  flex-shrink: 0;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.taskbar-window-button:active,
+.taskbar-window-button.active {
+  border-color: #808080 #ffffff #ffffff #808080;
+  background-color: #c0c0c0;
+  padding: 5px 7px 3px 9px;
+}
+
+.taskbar-window-button.minimized {
+  border-color: #ffffff #808080 #808080 #ffffff;
+}
+
+.taskbar-window-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.taskbar-window-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taskbar-tray {
+  display: flex;
+  align-items: center;
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  padding: 0 6px;
+  height: 32px;
+}
+
+.taskbar-clock {
+  padding: 4px 10px;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 14px;
+  min-width: 75px;
+  text-align: center;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+/* Window styles */
+.window-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+}
+
+.window-wrapper.active {
+  z-index: 100;
+}
+
+.window-wrapper.maximized {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* Windows 95 Minimize animation - discrete wireframe-style steps */
+.window-wrapper.minimizing {
+  animation: windowMinimize95 120ms steps(3, end) forwards;
+  pointer-events: none;
+}
+
+/* Hide window content during minimize, show only outline effect */
+.window-wrapper.minimizing .window {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 2px solid #000;
+  outline: 2px solid #fff;
+}
+
+.window-wrapper.minimizing .window > * {
+  opacity: 0;
+}
+
+@keyframes windowMinimize95 {
+  0% {
+    transform: scale(1);
+  }
+  33% {
+    transform: scale(0.6);
+  }
+  66% {
+    transform: scale(0.3);
+  }
+  100% {
+    transform: scale(0);
+    visibility: hidden;
+  }
+}
+
+/* Windows 95 Restore animation - discrete wireframe-style steps */
+.window-wrapper.restoring {
+  animation: windowRestore95 120ms steps(3, end) forwards;
+}
+
+.window-wrapper.restoring .window {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 2px solid #000;
+  outline: 2px solid #fff;
+}
+
+.window-wrapper.restoring .window > * {
+  opacity: 0;
+}
+
+@keyframes windowRestore95 {
+  0% {
+    transform: scale(0);
+  }
+  33% {
+    transform: scale(0.3);
+  }
+  66% {
+    transform: scale(0.6);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Windows 95 style dragging outline - stippled rectangle */
+.window-wrapper.dragging .window {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.window-wrapper.dragging .window > * {
+  visibility: hidden;
+}
+
+/* Create the classic Win95 stippled/XOR drag outline pattern */
+.window-wrapper.dragging .window::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Stippled pattern using repeating gradient - mimics Win95 XOR pattern */
+  background: 
+    repeating-conic-gradient(
+      #000 0% 25%, 
+      transparent 0% 50%
+    );
+  background-size: 2px 2px;
+  visibility: visible;
+  /* Clip to just show as border outline */
+  -webkit-mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0);
+  mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 3px;
+  pointer-events: none;
+}
+
+.window {
+  min-width: 300px;
+  min-height: 180px;
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.window-wrapper.maximized .window {
+  min-width: 100%;
+  min-height: 100%;
+}
+
+.window .title-bar {
+  cursor: move;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.window .title-bar.inactive {
+  background: linear-gradient(90deg, #808080, #c0c0c0);
+}
+
+.window-body {
+  flex: 1;
+  overflow: auto;
+  background-color: #c0c0c0;
+}
+
+/* Resize handles */
+.resize-handle {
+  position: absolute;
+  background: transparent;
+}
+
+.resize-n {
+  top: -3px;
+  left: 10px;
+  right: 10px;
+  height: 6px;
+  cursor: n-resize;
+}
+
+.resize-s {
+  bottom: -3px;
+  left: 10px;
+  right: 10px;
+  height: 6px;
+  cursor: s-resize;
+}
+
+.resize-e {
+  right: -3px;
+  top: 10px;
+  bottom: 10px;
+  width: 6px;
+  cursor: e-resize;
+}
+
+.resize-w {
+  left: -3px;
+  top: 10px;
+  bottom: 10px;
+  width: 6px;
+  cursor: w-resize;
+}
+
+.resize-ne {
+  top: -3px;
+  right: -3px;
+  width: 12px;
+  height: 12px;
+  cursor: ne-resize;
+}
+
+.resize-nw {
+  top: -3px;
+  left: -3px;
+  width: 12px;
+  height: 12px;
+  cursor: nw-resize;
+}
+
+.resize-se {
+  bottom: -3px;
+  right: -3px;
+  width: 12px;
+  height: 12px;
+  cursor: se-resize;
+}
+
+.resize-sw {
+  bottom: -3px;
+  left: -3px;
+  width: 12px;
+  height: 12px;
+  cursor: sw-resize;
+}
+
+/* Notepad-style text area */
+.notepad-content {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  background-color: white;
+  border: none;
+  padding: 8px;
+  font-family: 'Fixedsys', 'Lucida Console', 'Courier New', monospace;
+  font-size: 15px;
+  line-height: 1.4;
+  resize: none;
+  outline: none;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+/* Terminal styles */
+.terminal-content {
+  background-color: black;
+  color: #c0c0c0;
+  font-family: 'Fixedsys', 'Lucida Console', 'Courier New', monospace;
+  font-size: 15px;
+  line-height: 1.4;
+  padding: 12px;
+  min-height: 300px;
+  white-space: pre-wrap;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.terminal-content .prompt {
+  color: #c0c0c0;
+}
+
+.terminal-content .command {
+  color: #00ff00;
+}
+
+.terminal-content .output {
+  color: #ffffff;
+  margin-bottom: 8px;
+}
+
+.terminal-input-line {
+  display: flex;
+  align-items: center;
+}
+
+.terminal-input,
+.terminal-content input {
+  background: transparent !important;
+  border: none !important;
+  border-width: 0 !important;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: inherit;
+  outline: none !important;
+  box-shadow: none !important;
+  flex: 1;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+.terminal-content input:focus {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Projects explorer styles */
+.explorer-content {
+  background-color: white;
+  min-height: 300px;
+}
+
+.explorer-toolbar {
+  padding: 4px;
+  border-bottom: 1px solid #808080;
+  display: flex;
+  gap: 8px;
+}
+
+.explorer-address {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-bottom: 1px solid #808080;
+  background-color: #c0c0c0;
+}
+
+.explorer-address input {
+  flex: 1;
+}
+
+.explorer-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+}
+
+.explorer-file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100px;
+  cursor: pointer;
+  padding: 6px;
+}
+
+.explorer-file:hover {
+  background-color: #000080;
+  color: white;
+}
+
+.explorer-file img {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 6px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.explorer-file span {
+  font-size: 14px;
+  text-align: center;
+  word-wrap: break-word;
+}
+
+/* Contact/Email styles */
+.email-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.email-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.email-field label {
+  min-width: 60px;
+  font-size: 14px;
+}
+
+.email-field input {
+  flex: 1;
+  font-size: 14px;
+  padding: 4px 6px;
+}
+
+.email-body {
+  flex: 1;
+  margin-top: 10px;
+}
+
+.email-body textarea {
+  width: 100%;
+  min-height: 180px;
+  font-family: 'W95FA', 'MS Sans Serif', sans-serif;
+  font-size: 14px;
+  padding: 6px;
+}
+
+.email-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* Status bar */
+.status-bar {
+  margin-top: auto;
+}
+
+/* Boot screen cursor blink animation */
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}

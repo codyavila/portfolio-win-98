@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- Windows 98 Open Folder Icon - Pixel Perfect -->
+  
+  <!-- Back of folder (darker yellow) -->
+  <rect x="2" y="6" width="10" height="3" fill="#C69800"/>
+  <rect x="12" y="7" width="2" height="2" fill="#C69800"/>
+  <rect x="2" y="9" width="27" height="6" fill="#C69800"/>
+  
+  <!-- Front panel of open folder -->
+  <polygon points="0,14 22,14 28,27 6,27" fill="#FEC107"/>
+  
+  <!-- Front highlight (top-left bevel) -->
+  <rect x="0" y="14" width="22" height="1" fill="#FEFECB"/>
+  <line x1="0" y1="14" x2="6" y2="27" stroke="#FEFECB" stroke-width="1"/>
+  
+  <!-- Front shadow (bottom-right bevel) -->
+  <line x1="7" y1="27" x2="28" y2="27" stroke="#806000" stroke-width="1"/>
+  <line x1="22" y1="15" x2="28" y2="27" stroke="#806000" stroke-width="1"/>
+  
+  <!-- Inner shadow -->
+  <line x1="21" y1="15" x2="27" y2="26" stroke="#C69800" stroke-width="1"/>
+  
+  <!-- Black outlines -->
+  <rect x="1" y="5" width="12" height="1" fill="#000000"/>
+  <rect x="1" y="6" width="1" height="9" fill="#000000"/>
+  <rect x="13" y="6" width="1" height="2" fill="#000000"/>
+  <rect x="14" y="7" width="1" height="2" fill="#000000"/>
+  <rect x="15" y="8" width="14" height="1" fill="#000000"/>
+  <rect x="29" y="9" width="1" height="6" fill="#000000"/>
+  
+  <!-- Open folder front outline -->
+  <polygon points="0,13 22,13 29,28 5,28" fill="none" stroke="#000000" stroke-width="1"/>
+</svg>

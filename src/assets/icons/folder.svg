@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- Windows 98 Closed Folder Icon - Pixel Perfect -->
+  
+  <!-- Folder tab -->
+  <rect x="2" y="6" width="10" height="3" fill="#FEC107"/>
+  <rect x="12" y="7" width="2" height="2" fill="#FEC107"/>
+  
+  <!-- Tab highlight (top-left bevel) -->
+  <rect x="2" y="6" width="10" height="1" fill="#FEFECB"/>
+  <rect x="2" y="6" width="1" height="3" fill="#FEFECB"/>
+  
+  <!-- Folder body -->
+  <rect x="2" y="9" width="28" height="19" fill="#FEC107"/>
+  
+  <!-- Body outer highlight (top-left bevel) -->
+  <rect x="2" y="9" width="28" height="1" fill="#FEFECB"/>
+  <rect x="2" y="9" width="1" height="19" fill="#FEFECB"/>
+  
+  <!-- Body outer shadow (bottom-right bevel) -->
+  <rect x="2" y="27" width="28" height="1" fill="#806000"/>
+  <rect x="29" y="9" width="1" height="19" fill="#806000"/>
+  
+  <!-- Inner shadow line -->
+  <rect x="28" y="10" width="1" height="16" fill="#C69800"/>
+  <rect x="3" y="26" width="25" height="1" fill="#C69800"/>
+  
+  <!-- Black outline -->
+  <rect x="1" y="5" width="12" height="1" fill="#000000"/>
+  <rect x="1" y="6" width="1" height="3" fill="#000000"/>
+  <rect x="13" y="6" width="1" height="2" fill="#000000"/>
+  <rect x="14" y="7" width="1" height="2" fill="#000000"/>
+  <rect x="1" y="8" width="1" height="1" fill="#000000"/>
+  <rect x="1" y="9" width="1" height="19" fill="#000000"/>
+  <rect x="1" y="28" width="29" height="1" fill="#000000"/>
+  <rect x="30" y="8" width="1" height="20" fill="#000000"/>
+  <rect x="15" y="8" width="15" height="1" fill="#000000"/>
+</svg>
