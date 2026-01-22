@@ -2,6 +2,12 @@ function DesktopIcon({ icon, isSelected, isDragging, position, onClick, onDouble
   // Check if icon is a path/URL (SVG) or an emoji
   const isImageIcon = icon.icon && (icon.icon.includes('/') || icon.icon.includes('.svg'))
   
+  // Prevent native drag behavior
+  const preventDrag = (e) => {
+    e.preventDefault()
+    return false
+  }
+  
   return (
     <div 
       className={`desktop-icon ${isSelected ? 'selected' : ''} ${isDragging ? 'dragging' : ''}`}
@@ -14,6 +20,8 @@ function DesktopIcon({ icon, isSelected, isDragging, position, onClick, onDouble
       onClick={onClick}
       onDoubleClick={onDoubleClick}
       onMouseDown={onMouseDown}
+      onDragStart={preventDrag}
+      draggable={false}
     >
       {isImageIcon ? (
         <img 
@@ -21,9 +29,10 @@ function DesktopIcon({ icon, isSelected, isDragging, position, onClick, onDouble
           alt={icon.label}
           className="icon-image"
           draggable={false}
+          onDragStart={preventDrag}
         />
       ) : (
-        <div className="icon-image" style={{ fontSize: '42px', lineHeight: 1 }}>
+        <div className="icon-image" style={{ fontSize: '32px', lineHeight: 1 }}>
           {icon.icon}
         </div>
       )}

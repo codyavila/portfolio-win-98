@@ -90,15 +90,15 @@ Double-click "My Projects" to see my work!
         style={{
           flex: 1,
           fontFamily: "'Lucida Console', 'Courier New', monospace",
-          fontSize: '15px',
-          lineHeight: '1.4',
+          fontSize: '12px',
+          lineHeight: '1.3',
           color: '#000000',
           backgroundColor: '#ffffff',
-          padding: '8px'
+          padding: '4px'
         }}
       />
       <div className="status-bar" style={{ flexShrink: 0 }}>
-        <p className="status-bar-field" style={{ fontSize: '14px', padding: '4px 6px' }}>
+        <p className="status-bar-field" style={{ fontSize: '11px', padding: '2px 4px' }}>
           About.txt
         </p>
       </div>

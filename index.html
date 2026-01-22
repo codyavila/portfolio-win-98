@@ -1,19 +1,56 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="loading">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="stylesheet" href="/clippy.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Developer Portfolio - Windows 95</title>
+    <title>Cody's Portfolio - CodyOS 95</title>
+    <!-- Preconnect to font CDN for faster loading -->
+    <link rel="preconnect" href="https://fonts.cdnfonts.com" crossorigin />
     <style>
-      /* Preload the classic Windows 95 cursor */
-      body {
-        cursor: default;
+      /* Critical CSS - prevent flash of unstyled content */
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #000;
+      }
+      /* Hide content during initial load to prevent FOUC */
+      html.loading #root {
+        opacity: 0;
+      }
+      /* Smooth fade-in when ready */
+      #root {
+        opacity: 1;
+        transition: opacity 0.15s ease-out;
       }
     </style>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+    <script>
+      // Remove loading class once fonts and initial render are ready
+      function removeLoadingState() {
+        // Wait for next frame plus a small delay to ensure React has fully mounted
+        // and all styles are applied before enabling animations
+        requestAnimationFrame(function() {
+          setTimeout(function() {
+            document.documentElement.classList.remove('loading');
+          }, 100);
+        });
+      }
+      
+      // Wait for fonts to load, with a timeout fallback
+      if (document.fonts && document.fonts.ready) {
+        Promise.race([
+          document.fonts.ready,
+          new Promise(function(resolve) { setTimeout(resolve, 800); })
+        ]).then(removeLoadingState);
+      } else {
+        // Fallback for browsers without Font Loading API
+        setTimeout(removeLoadingState, 400);
+      }
+    </script>
   </body>
 </html>

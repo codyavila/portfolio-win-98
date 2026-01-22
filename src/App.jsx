@@ -5,22 +5,27 @@ import Taskbar from './components/Taskbar'
 import BootScreen from './components/BootScreen'
 import ContextMenu from './components/ContextMenu'
 import AmbientGlow from './components/AmbientGlow'
-import CustomCursor from './components/CustomCursor'
 import BlueScreenOfDeath from './components/BlueScreenOfDeath'
+import ShutdownDialog from './components/ShutdownDialog'
+import ShutdownScreen from './components/ShutdownScreen'
+import ClippyAssistant from './components/Clippy'
 import DisplayProperties, { WALLPAPERS } from './components/DisplayProperties'
+import GlassControls from './components/GlassControls'
 import AboutWindow from './components/windows/AboutWindow'
 import ProjectsWindow from './components/windows/ProjectsWindow'
 import ContactWindow from './components/windows/ContactWindow'
 import TerminalWindow from './components/windows/TerminalWindow'
 import ResumeWindow from './components/windows/ResumeWindow'
+import BrowserWindow from './components/windows/BrowserWindow'
 
-// Classic Windows 95 style icons
+// Classic CodyOS 95 style icons
 import notepadIcon from './assets/icons/notepad.svg'
 import folderIcon from './assets/icons/folder.svg'
 import floppyIcon from './assets/icons/floppy.svg'
 import terminalIcon from './assets/icons/terminal.svg'
 import mailIcon from './assets/icons/mail.svg'
-import windowsIcon from './assets/icons/windows.svg'
+import codyosIcon from './assets/icons/codyos.svg'
+import internetIcon from './assets/icons/internet.svg'
 
 const DESKTOP_ICONS = [
   { id: 'about', label: 'About.txt', icon: notepadIcon, windowTitle: 'About - Notepad' },
@@ -28,16 +33,18 @@ const DESKTOP_ICONS = [
   { id: 'resume', label: 'Resume.exe', icon: floppyIcon, windowTitle: 'Resume' },
   { id: 'terminal', label: 'Terminal', icon: terminalIcon, windowTitle: 'Command Prompt' },
   { id: 'contact', label: 'Email', icon: mailIcon, windowTitle: 'New Message' },
+  { id: 'browser', label: 'Internet', icon: internetIcon, windowTitle: 'Internet Explorer' },
 ]
 
 const DEFAULT_SIZES = {
-  terminal: { width: 720, height: 450 },
-  projects: { width: 680, height: 500 },
-  about: { width: 580, height: 450 },
-  contact: { width: 520, height: 400 },
-  resume: { width: 620, height: 550 },
-  displayProperties: { width: 420, height: 400 },
-  default: { width: 480, height: 360 }
+  terminal: { width: 560, height: 340 },
+  projects: { width: 480, height: 360 },
+  about: { width: 440, height: 320 },
+  contact: { width: 380, height: 280 },
+  resume: { width: 480, height: 400 },
+  browser: { width: 640, height: 480 },
+  displayProperties: { width: 340, height: 320 },
+  default: { width: 400, height: 300 }
 }
 
 // Helper to get wallpaper style
@@ -61,13 +68,26 @@ function App() {
   const hasVisitedBefore = localStorage.getItem('hasVisitedPortfolio')
   const [isBooting, setIsBooting] = useState(!hasVisitedBefore)
   const [bootPhase, setBootPhase] = useState(hasVisitedBefore ? 'done' : 'bios') // 'bios', 'loading', 'starting', 'done'
+  const [bootKey, setBootKey] = useState(0) // Key to force BootScreen remount on restart
+  const [shutdownKey, setShutdownKey] = useState(0) // Key to force ShutdownScreen remount
+  const [isRestarting, setIsRestarting] = useState(false) // Track if this is a restart (skip CRT animation)
   const [openWindows, setOpenWindows] = useState([])
   const [activeWindowId, setActiveWindowId] = useState(null)
   const [windowStates, setWindowStates] = useState({})
   const [contextMenu, setContextMenu] = useState(null) // { x, y, items, type }
   const [showBSOD, setShowBSOD] = useState(false)
+  const [showShutdownDialog, setShowShutdownDialog] = useState(false)
+  const [isShutDown, setIsShutDown] = useState(false)
   const [currentWallpaper, setCurrentWallpaper] = useState('teal')
   const containerRef = useRef(null)
+  const desktopRef = useRef(null)
+  
+  // Accessibility settings
+  const [displaySettings, setDisplaySettings] = useState({
+    highContrast: false,
+    crtEffects: true,
+    fullscreen: false
+  })
   // windowStates[id] = { position: {x, y}, size: {width, height}, minimized: bool, maximized: bool }
 
   // Listen for BSOD trigger events (from terminal or other easter eggs)
@@ -76,6 +96,7 @@ function App() {
     window.addEventListener('triggerBSOD', handleBSOD)
     return () => window.removeEventListener('triggerBSOD', handleBSOD)
   }, [])
+
 
   const getDefaultSize = (iconId) => DEFAULT_SIZES[iconId] || DEFAULT_SIZES.default
 
@@ -202,6 +223,8 @@ function App() {
         return <TerminalWindow />
       case 'contact':
         return <ContactWindow />
+      case 'browser':
+        return <BrowserWindow />
       case 'displayProperties':
         return (
           <DisplayProperties 
@@ -314,33 +337,98 @@ function App() {
     setIsBooting(false)
   }, [])
 
+  // Handle restart - replay the boot animation (skip CRT power-on effect)
+  const handleRestart = useCallback(() => {
+    setShowShutdownDialog(false)
+    setIsRestarting(true) // Mark as restart to skip CRT animation
+    setBootPhase('bios')
+    setBootKey(prev => prev + 1) // Force BootScreen to remount with fresh state
+    setIsBooting(true)
+  }, [])
+
+  // Handle shutdown - show the "safe to turn off" screen
+  const handleShutdown = useCallback(() => {
+    setShowShutdownDialog(false)
+    setShutdownKey(prev => prev + 1) // Force ShutdownScreen to remount with fresh state
+    setIsShutDown(true)
+  }, [])
+
+  // Show shutdown screen
+  if (isShutDown) {
+    return (
+      <>
+        <AmbientGlow isBooting={true} bootPhase="bios" containerRef={containerRef} />
+        
+        <div className="crt-wrapper">
+          <div className="liquid-glass-border">
+            <div className="inner-rim"></div>
+          </div>
+          <div className="liquid-glass-caustics"></div>
+          <div className="liquid-glass-noise"></div>
+          <div className="crt-container shutdown-mode skip-boot-animation" ref={containerRef}>
+            <div className="monitor-frame"></div>
+            <div className="screen-border"></div>
+            <div className="crt-aberration"></div>
+            <div className="crt-warmth"></div>
+            <div className="crt-noise"></div>
+            <div className="crt-scanlines"></div>
+            <div className="crt-rgb-mask"></div>
+            <div className="crt-glow"></div>
+            <div className="crt-reflection"></div>
+            <div className="crt-scanbeam"></div>
+            <div className="crt-glitch"></div>
+            <div className="power-led off"></div>
+            <ShutdownScreen 
+              key={shutdownKey}
+              onRestart={() => {
+                setIsShutDown(false)
+                handleRestart()
+              }}
+            />
+          </div>
+        </div>
+      </>
+    )
+  }
+
   // Show boot screen
   if (isBooting) {
     return (
       <>
         <AmbientGlow isBooting={true} bootPhase={bootPhase} containerRef={containerRef} />
         
-        <div className="crt-container" ref={containerRef}>
-          <div className="monitor-frame"></div>
-          <div className="screen-border"></div>
-          <div className="crt-aberration"></div>
-          <div className="crt-warmth"></div>
-          <div className="crt-noise"></div>
-          <div className="crt-scanlines"></div>
-          <div className="crt-rgb-mask"></div>
-          <div className="crt-glow"></div>
-          <div className="crt-reflection"></div>
-          <div className="crt-scanbeam"></div>
-          <div className="crt-glitch"></div>
-          <div className="power-led"></div>
-          <BootScreen 
-            onBootComplete={handleBootComplete} 
-            onPhaseChange={setBootPhase}
-          />
+        <div className="crt-wrapper">
+          <div className="liquid-glass-border">
+          <div className="inner-rim"></div>
+        </div>
+          <div className="liquid-glass-caustics"></div>
+          <div className="liquid-glass-noise"></div>
+          <div className={`crt-container ${isRestarting ? 'skip-boot-animation' : ''}`} ref={containerRef}>
+            <div className="monitor-frame"></div>
+            <div className="screen-border"></div>
+            <div className="crt-aberration"></div>
+            <div className="crt-warmth"></div>
+            <div className="crt-noise"></div>
+            <div className="crt-scanlines"></div>
+            <div className="crt-rgb-mask"></div>
+            <div className="crt-glow"></div>
+            <div className="crt-reflection"></div>
+            <div className="crt-scanbeam"></div>
+            <div className="crt-glitch"></div>
+            <div className="power-led"></div>
+            <BootScreen 
+              key={bootKey}
+              onBootComplete={handleBootComplete} 
+              onPhaseChange={setBootPhase}
+            />
+          </div>
         </div>
       </>
     )
   }
+
+  // Skip the CRT power-on animation for returning visitors
+  const skipBootAnimation = hasVisitedBefore
 
   return (
     <>
@@ -348,7 +436,17 @@ function App() {
         containerRef={containerRef}
       />
       
-      <div className="crt-container" ref={containerRef}>
+      {/* Modern glass UI controls outside the CRT */}
+      <GlassControls 
+        settings={displaySettings}
+        onSettingsChange={setDisplaySettings}
+      />
+      
+      <div className={`crt-wrapper ${displaySettings.fullscreen ? 'fullscreen' : ''}`}>
+        <div className="liquid-glass-border">
+          <div className="inner-rim"></div>
+        </div>
+        <div className={`crt-container ${skipBootAnimation ? 'skip-boot-animation' : ''} ${!displaySettings.crtEffects ? 'no-crt-effects' : ''} ${displaySettings.highContrast ? 'high-contrast' : ''}`} ref={containerRef}>
         <div className="monitor-frame"></div>
         <div className="screen-border"></div>
         <div className="crt-aberration"></div>
@@ -361,10 +459,8 @@ function App() {
         <div className="crt-scanbeam"></div>
         <div className="crt-glitch"></div>
         <div className="power-led"></div>
-        {/* Custom cursor - positioned as sibling to CRT effects so it receives them */}
-        <CustomCursor containerRef={containerRef} />
         
-        <div className="desktop" style={getWallpaperStyle(currentWallpaper)}>
+        <div className="desktop" ref={desktopRef} style={getWallpaperStyle(currentWallpaper)}>
       <div className="desktop-area">
         <Desktop 
           icons={DESKTOP_ICONS} 
@@ -377,7 +473,7 @@ function App() {
           // Special handling for system windows like Display Properties
           const isDisplayProperties = iconId === 'displayProperties'
           const windowTitle = isDisplayProperties ? 'Display Properties' : (icon?.windowTitle || icon?.label)
-          const windowIcon = isDisplayProperties ? windowsIcon : icon?.icon
+          const windowIcon = isDisplayProperties ? codyosIcon : icon?.icon
           
           const state = windowStates[iconId] || {
             position: { x: 100, y: 50 },
@@ -432,7 +528,7 @@ function App() {
               id,
               label: 'Display Properties',
               windowTitle: 'Display Properties',
-              icon: windowsIcon,
+              icon: codyosIcon,
               minimized: windowStates[id]?.minimized || false
             }
           }
@@ -441,6 +537,7 @@ function App() {
         activeWindowId={activeWindowId}
         onWindowClick={focusWindow}
         onOpenWindow={openWindow}
+        onShowShutdownDialog={() => setShowShutdownDialog(true)}
       />
 
       {/* Context Menu - Positioned relative to desktop, with z-index below CRT effects */}
@@ -457,7 +554,25 @@ function App() {
       {showBSOD && (
         <BlueScreenOfDeath onDismiss={() => setShowBSOD(false)} />
       )}
+
+      {/* Shutdown Dialog */}
+      {showShutdownDialog && (
+        <ShutdownDialog
+          onClose={() => setShowShutdownDialog(false)}
+          onRestart={handleRestart}
+          onShutdown={handleShutdown}
+        />
+      )}
+
+      {/* Clippy - The helpful office assistant */}
+      <ClippyAssistant 
+        key={bootKey} /* Force remount on restart so Clippy reappears fresh */
+        activeWindowId={activeWindowId} 
+        isBooting={isBooting}
+        containerRef={desktopRef}
+      />
         </div>
+      </div>
       </div>
     </>
   )

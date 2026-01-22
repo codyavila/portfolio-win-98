@@ -97,21 +97,21 @@ function ProjectsWindow() {
       <div style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '6px',
-        padding: '4px 6px',
+        gap: '4px',
+        padding: '2px 4px',
         borderBottom: '1px solid #808080',
         backgroundColor: '#c0c0c0',
         flexShrink: 0
       }}>
-        <span style={{ fontSize: '14px' }}>Address:</span>
+        <span style={{ fontSize: '11px' }}>Address:</span>
         <input 
           type="text" 
           defaultValue="C:\Projects" 
           readOnly
           style={{ 
             flex: 1,
-            fontSize: '14px',
-            padding: '3px 6px',
+            fontSize: '11px',
+            padding: '2px 4px',
             minWidth: 0
           }}
         />
@@ -138,8 +138,8 @@ function ProjectsWindow() {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '3px 6px',
+                gap: '4px',
+                padding: '2px 4px',
                 cursor: 'pointer',
                 backgroundColor: selectedProject?.id === project.id ? '#000080' : 'transparent',
                 color: selectedProject?.id === project.id ? 'white' : 'inherit'
@@ -148,10 +148,10 @@ function ProjectsWindow() {
               <img 
                 src={project.type === 'folder' ? folderIcon : documentIcon}
                 alt=""
-                style={{ width: '22px', height: '22px', imageRendering: 'pixelated' }}
+                style={{ width: '16px', height: '16px', imageRendering: 'pixelated' }}
                 draggable={false}
               />
-              <span style={{ fontSize: '14px' }}>{project.name}</span>
+              <span style={{ fontSize: '11px' }}>{project.name}</span>
             </div>
           ) : (
             <div
@@ -162,7 +162,7 @@ function ProjectsWindow() {
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                width: '80px',
+                width: '70px',
                 padding: '4px',
                 cursor: 'pointer',
                 backgroundColor: selectedProject?.id === project.id ? '#000080' : 'transparent',
@@ -173,14 +173,14 @@ function ProjectsWindow() {
                 src={project.type === 'folder' ? folderIcon : documentIcon}
                 alt=""
                 style={{ 
-                  width: '48px', 
-                  height: '48px',
+                  width: '32px', 
+                  height: '32px',
                   imageRendering: 'pixelated'
                 }}
                 draggable={false}
               />
               <span style={{ 
-                fontSize: '13px', 
+                fontSize: '11px', 
                 textAlign: 'center',
                 wordBreak: 'break-word',
                 lineHeight: 1.2
@@ -195,8 +195,8 @@ function ProjectsWindow() {
       {/* Status bar */}
       <div className="status-bar" style={{ flexShrink: 0 }}>
         <p className="status-bar-field" style={{ 
-          fontSize: '14px',
-          padding: '4px 6px',
+          fontSize: '11px',
+          padding: '2px 4px',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap'

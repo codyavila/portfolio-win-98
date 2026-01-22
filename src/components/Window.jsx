@@ -45,6 +45,12 @@ function Window({
     e.preventDefault()
     e.stopPropagation()
     
+    // Get parent bounds for constraining resize
+    const parent = nodeRef.current?.parentElement
+    const parentRect = parent ? parent.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight }
+    const parentWidth = parentRect.width
+    const parentHeight = parentRect.height
+    
     // Store initial values in a ref to avoid stale closure issues
     resizeRef.current = {
       startX: e.clientX,
@@ -53,13 +59,15 @@ function Window({
       startHeight: size.height,
       startPosX: position.x,
       startPosY: position.y,
-      direction
+      direction,
+      parentWidth,
+      parentHeight
     }
 
     const handleMouseMove = (moveEvent) => {
       if (!resizeRef.current) return
       
-      const { startX, startY, startWidth, startHeight, startPosX, startPosY, direction } = resizeRef.current
+      const { startX, startY, startWidth, startHeight, startPosX, startPosY, direction, parentWidth, parentHeight } = resizeRef.current
       
       const deltaX = moveEvent.clientX - startX
       const deltaY = moveEvent.clientY - startY
@@ -69,31 +77,47 @@ function Window({
       let newX = startPosX
       let newY = startPosY
 
-      // Handle different resize directions
+      // Handle different resize directions with bounds checking
       if (direction.includes('e')) {
-        newWidth = Math.max(250, startWidth + deltaX)
+        // East: limit so right edge doesn't exceed parent width
+        const maxWidth = parentWidth - startPosX
+        newWidth = Math.min(maxWidth, Math.max(200, startWidth + deltaX))
       }
       if (direction.includes('w')) {
         const proposedWidth = startWidth - deltaX
-        if (proposedWidth >= 250) {
+        const proposedX = startPosX + deltaX
+        // West: limit so left edge doesn't go below 0
+        if (proposedX >= 0 && proposedWidth >= 200) {
           newWidth = proposedWidth
-          newX = startPosX + deltaX
+          newX = proposedX
+        } else if (proposedX < 0) {
+          // Hit left boundary
+          newX = 0
+          newWidth = startWidth + startPosX
         } else {
-          newWidth = 250
-          newX = startPosX + (startWidth - 250)
+          newWidth = 200
+          newX = startPosX + (startWidth - 200)
         }
       }
       if (direction.includes('s')) {
-        newHeight = Math.max(150, startHeight + deltaY)
+        // South: limit so bottom edge doesn't exceed parent height
+        const maxHeight = parentHeight - startPosY
+        newHeight = Math.min(maxHeight, Math.max(120, startHeight + deltaY))
       }
       if (direction.includes('n')) {
         const proposedHeight = startHeight - deltaY
-        if (proposedHeight >= 150) {
+        const proposedY = startPosY + deltaY
+        // North: limit so top edge doesn't go below 0
+        if (proposedY >= 0 && proposedHeight >= 120) {
           newHeight = proposedHeight
-          newY = startPosY + deltaY
+          newY = proposedY
+        } else if (proposedY < 0) {
+          // Hit top boundary
+          newY = 0
+          newHeight = startHeight + startPosY
         } else {
-          newHeight = 150
-          newY = startPosY + (startHeight - 150)
+          newHeight = 120
+          newY = startPosY + (startHeight - 120)
         }
       }
 
@@ -126,7 +150,7 @@ function Window({
   return (
     <Draggable
       nodeRef={nodeRef}
-      handle=".title-bar"
+      handle=".win98-title-bar"
       position={displayPosition}
       onStart={handleDragStart}
       onDrag={handleDrag}
@@ -141,7 +165,7 @@ function Window({
         style={isMaximized ? { width: '100%', height: '100%' } : {}}
       >
         <div 
-          className="window" 
+          className={`win98-window ${isActive ? 'active' : 'inactive'}`}
           style={{ 
             width: displaySize.width, 
             height: displaySize.height,
@@ -149,57 +173,92 @@ function Window({
             maxHeight: isMaximized ? '100%' : 'calc(100vh - 60px)'
           }}
         >
-          <div 
-            className={`title-bar ${!isActive ? 'inactive' : ''}`}
-            onDoubleClick={handleTitleBarDoubleClick}
-          >
-            <div className="title-bar-text">
-            {icon && (
-              icon.includes('/') || icon.includes('.svg') ? (
-                <img 
-                  src={icon} 
-                  alt="" 
-                  style={{ 
-                    width: '20px', 
-                    height: '20px', 
-                    marginRight: '6px', 
-                    imageRendering: 'pixelated',
-                    verticalAlign: 'middle'
-                  }} 
-                />
-              ) : (
-                <span style={{ marginRight: '6px' }}>{icon}</span>
-              )
-            )}
-              {title}
-            </div>
-            <div className="title-bar-controls">
-              <button 
-                aria-label="Minimize" 
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onMinimize()
-                }}
-              ></button>
-              <button 
-                aria-label="Maximize" 
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onMaximize()
-                }}
-              ></button>
-              <button 
-                aria-label="Close" 
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onClose()
-                }}
-              ></button>
+          {/* Outer bevel - the classic Win98 3D effect */}
+          <div className="win98-window-outer">
+            {/* Inner window frame */}
+            <div className="win98-window-inner">
+              {/* Title bar */}
+              <div 
+                className={`win98-title-bar ${isActive ? 'active' : 'inactive'}`}
+                onDoubleClick={handleTitleBarDoubleClick}
+              >
+                {/* Window icon */}
+                <div className="win98-title-icon">
+                  {icon && (
+                    icon.includes('/') || icon.includes('.svg') ? (
+                      <img src={icon} alt="" draggable={false} style={{ width: '14px', height: '14px' }} />
+                    ) : (
+                      <span className="win98-title-icon-emoji">{icon}</span>
+                    )
+                  )}
+                </div>
+                
+                {/* Title text */}
+                <div className="win98-title-text">
+                  {title}
+                </div>
+                
+                {/* Window controls - custom styling, not using 98.css */}
+                <div className="win98-title-controls">
+                  <button 
+                    className="win98-title-btn win98-btn-minimize"
+                    type="button"
+                    title="Minimize"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onMinimize()
+                    }}
+                  />
+                  <button 
+                    className={`win98-title-btn ${isMaximized ? 'win98-btn-restore' : 'win98-btn-maximize'}`}
+                    type="button"
+                    title={isMaximized ? "Restore" : "Maximize"}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onMaximize()
+                    }}
+                  />
+                  <button 
+                    className="win98-title-btn win98-btn-close"
+                    type="button"
+                    title="Close"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onClose()
+                    }}
+                  />
+                </div>
+              </div>
+              
+              {/* Window body with inset border */}
+              <div className="win98-window-body">
+                {children}
+              </div>
             </div>
           </div>
-          <div className="window-body">
-            {children}
-          </div>
+          
+          {/* Resize gripper - only when not maximized */}
+          {!isMaximized && (
+            <div 
+              className="win98-resize-gripper"
+              onMouseDown={(e) => handleResizeStart(e, 'se')}
+            >
+              <svg width="12" height="12" viewBox="0 0 12 12">
+                {/* Diagonal grip pattern - light dots */}
+                <rect x="10" y="6" width="2" height="2" fill="#ffffff"/>
+                <rect x="6" y="10" width="2" height="2" fill="#ffffff"/>
+                <rect x="10" y="10" width="2" height="2" fill="#ffffff"/>
+                <rect x="6" y="6" width="2" height="2" fill="#ffffff"/>
+                <rect x="2" y="10" width="2" height="2" fill="#ffffff"/>
+                {/* Dark shadows */}
+                <rect x="8" y="4" width="2" height="2" fill="#808080"/>
+                <rect x="4" y="8" width="2" height="2" fill="#808080"/>
+                <rect x="8" y="8" width="2" height="2" fill="#808080"/>
+                <rect x="4" y="4" width="2" height="2" fill="#808080"/>
+                <rect x="0" y="8" width="2" height="2" fill="#808080"/>
+              </svg>
+            </div>
+          )}
         </div>
 
         {/* Resize handles - only show when not maximized */}

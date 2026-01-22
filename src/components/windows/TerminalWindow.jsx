@@ -143,8 +143,8 @@ Type 'open <number>' to visit on GitHub
   whoami: () => 'developer@portfolio',
   
   ver: () => `
-Microsoft(R) Windows 95
-   (C) Copyright Microsoft Corp 1981-1995.
+CodyOS 95
+   (C) Copyright Cody Avila 2024-2025.
 `,
   
   date: () => {
@@ -203,8 +203,8 @@ function TerminalWindow() {
       { text: '', delay: 100 },
       { text: 'C:\\>cd PORTFOLIO', delay: 300 },
       { text: '', delay: 100 },
-      { text: 'Microsoft(R) Windows 95', delay: 200 },
-      { text: '   (C) Copyright Microsoft Corp 1981-1995.', delay: 200 },
+      { text: 'CodyOS 95', delay: 200 },
+      { text: '   (C) Copyright Cody Avila 2024-2025.', delay: 200 },
       { text: '', delay: 100 },
       { text: 'Welcome to the Portfolio Terminal!', delay: 200 },
       { text: 'Type "help" for available commands.', delay: 200 },
@@ -487,11 +487,11 @@ operable program or batch file.`
           cursor: 'text', 
           overflow: 'auto',
           fontFamily: "'Lucida Console', 'Courier New', monospace",
-          fontSize: '15px',
-          lineHeight: '1.4',
+          fontSize: '12px',
+          lineHeight: '1.3',
           backgroundColor: colors.bg,
           color: colors.fg,
-          padding: '12px',
+          padding: '6px',
           whiteSpace: 'pre-wrap',
           wordBreak: 'break-all'
         }}

@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef } from 'react'
-import windowsIcon from '../assets/icons/windows.svg'
+import codyosIcon from '../assets/icons/codyos.svg'
 import folderIcon from '../assets/icons/folder.svg'
 import notepadIcon from '../assets/icons/notepad.svg'
 import terminalIcon from '../assets/icons/terminal.svg'
+import documentIcon from '../assets/icons/document.svg'
+import internetIcon from '../assets/icons/internet.svg'
 
-function Taskbar({ openWindows, activeWindowId, onWindowClick, onOpenWindow }) {
+function Taskbar({ openWindows, activeWindowId, onWindowClick, onOpenWindow, onShowShutdownDialog }) {
   const [time, setTime] = useState(new Date())
   const [startMenuOpen, setStartMenuOpen] = useState(false)
   const startMenuRef = useRef(null)
@@ -60,6 +62,7 @@ function Taskbar({ openWindows, activeWindowId, onWindowClick, onOpenWindow }) {
       icon: folderIcon,
       hasSubmenu: true,
       submenu: [
+        { label: 'Internet Explorer', icon: internetIcon, action: () => onOpenWindow?.('browser') },
         { label: 'Terminal', icon: terminalIcon, action: () => onOpenWindow?.('terminal') },
         { label: 'Notepad', icon: notepadIcon, action: () => onOpenWindow?.('about') },
       ]
@@ -69,8 +72,8 @@ function Taskbar({ openWindows, activeWindowId, onWindowClick, onOpenWindow }) {
       icon: folderIcon,
       hasSubmenu: true,
       submenu: [
-        { label: 'Resume.doc', action: () => onOpenWindow?.('resume') },
-        { label: 'About.txt', action: () => onOpenWindow?.('about') },
+        { label: 'Resume.doc', icon: documentIcon, action: () => onOpenWindow?.('resume') },
+        { label: 'About.txt', icon: notepadIcon, action: () => onOpenWindow?.('about') },
       ]
     },
     { separator: true },
@@ -88,11 +91,9 @@ function Taskbar({ openWindows, activeWindowId, onWindowClick, onOpenWindow }) {
     { separator: true },
     {
       label: 'Shut Down...',
-      action: () => {
-        if (confirm('Thanks for visiting my portfolio!\n\nShut down anyway?')) {
-          document.body.innerHTML = '<div style="background:#000;color:#fff;height:100vh;display:flex;align-items:center;justify-content:center;font-family:sans-serif;font-size:24px;">It\'s now safe to turn off your computer.</div>'
-        }
-      }
+      icon: null,
+      isShutdown: true,
+      action: () => onShowShutdownDialog?.()
     },
   ]
 
@@ -102,55 +103,22 @@ function Taskbar({ openWindows, activeWindowId, onWindowClick, onOpenWindow }) {
       {startMenuOpen && (
         <div
           ref={startMenuRef}
-          style={{
-            position: 'absolute',
-            bottom: '40px',
-            left: '0',
-            zIndex: 600,
-            display: 'flex',
-            backgroundColor: '#c0c0c0',
-            border: '2px solid',
-            borderColor: '#ffffff #808080 #808080 #ffffff',
-            boxShadow: '2px -2px 0 #000000',
-            userSelect: 'none',
-            WebkitUserSelect: 'none',
-          }}
+          className="win98-start-menu"
           onDragStart={(e) => e.preventDefault()}
         >
-          {/* Windows 95 sidebar */}
-          <div style={{
-            width: '30px',
-            background: 'linear-gradient(to top, #000080, #1084d0)',
-            display: 'flex',
-            alignItems: 'flex-end',
-            padding: '6px 3px',
-          }}>
-            <span style={{
-              color: '#c0c0c0',
-              fontWeight: 'bold',
-              fontSize: '18px',
-              writingMode: 'vertical-rl',
-              transform: 'rotate(180deg)',
-              letterSpacing: '2px',
-              textShadow: '1px 1px 0 #000',
-            }}>
-              Windows<span style={{ fontWeight: 'normal' }}>95</span>
+          {/* CodyOS 95 sidebar - the iconic blue gradient bar */}
+          <div className="win95-start-sidebar">
+            <span className="win95-start-sidebar-text">
+              <span className="win95-sidebar-windows">CodyOS</span>
+              <span className="win95-sidebar-95">95</span>
             </span>
           </div>
 
           {/* Menu items */}
-          <div style={{ minWidth: '220px' }}>
+          <div className="win98-start-menu-items">
             {startMenuItems.map((item, index) => (
               item.separator ? (
-                <div 
-                  key={index}
-                  style={{
-                    height: '1px',
-                    backgroundColor: '#808080',
-                    margin: '4px 2px',
-                    borderBottom: '1px solid #ffffff'
-                  }}
-                />
+                <div key={index} className="win98-menu-separator" />
               ) : (
                 <StartMenuItem 
                   key={index}
@@ -165,37 +133,25 @@ function Taskbar({ openWindows, activeWindowId, onWindowClick, onOpenWindow }) {
 
       {/* Taskbar */}
       <div className="taskbar">
+        {/* Start Button */}
         <button 
           ref={startButtonRef}
           className={`start-button ${startMenuOpen ? 'active' : ''}`}
           onClick={handleStartClick}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            fontWeight: 'bold',
-            padding: '4px 10px',
-            fontSize: '14px',
-            height: '32px',
-            border: '2px solid',
-            borderColor: startMenuOpen 
-              ? '#808080 #ffffff #ffffff #808080' 
-              : '#ffffff #808080 #808080 #ffffff',
-            backgroundColor: '#c0c0c0',
-            fontFamily: 'inherit',
-          }}
         >
           <img 
-            src={windowsIcon} 
+            src={codyosIcon} 
             alt="" 
             draggable={false}
-            style={{ width: '22px', height: '22px', imageRendering: 'pixelated' }} 
+            className="start-button-icon"
           />
-          Start
+          <span className="start-button-text">Start</span>
         </button>
         
-        <div className="taskbar-divider"></div>
+        {/* Divider after Start button - Win95 style */}
+        <div className="taskbar-divider" />
         
+        {/* Task button area */}
         <div className="taskbar-windows">
           {openWindows.map(window => (
             <button
@@ -211,7 +167,7 @@ function Taskbar({ openWindows, activeWindowId, onWindowClick, onOpenWindow }) {
                   src={window.icon} 
                   alt="" 
                   draggable={false}
-                  style={{ width: '20px', height: '20px', imageRendering: 'pixelated', flexShrink: 0 }}
+                  className="taskbar-window-icon-img"
                 />
               ) : (
                 <span className="taskbar-window-icon">{window.icon}</span>
@@ -221,17 +177,11 @@ function Taskbar({ openWindows, activeWindowId, onWindowClick, onOpenWindow }) {
           ))}
         </div>
         
+        {/* System Tray / Notification Area */}
         <div className="taskbar-tray">
-          {/* Volume icon */}
-          <div 
-            style={{ 
-              padding: '0 6px', 
-              cursor: 'pointer',
-              fontSize: '16px'
-            }}
-            title="Volume"
-          >
-            🔊
+          {/* Volume icon - pixel art style */}
+          <div className="tray-icon" title="Volume">
+            <SpeakerIcon />
           </div>
           <div className="taskbar-clock" title={time.toLocaleDateString()}>
             {formatTime(time)}
@@ -242,13 +192,41 @@ function Taskbar({ openWindows, activeWindowId, onWindowClick, onOpenWindow }) {
   )
 }
 
+// Pixel-art speaker icon for system tray
+function SpeakerIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" style={{ imageRendering: 'pixelated' }}>
+      {/* Speaker body */}
+      <rect x="2" y="5" width="3" height="6" fill="#000" />
+      <polygon points="5,5 9,2 9,14 5,11" fill="#000" />
+      {/* Sound waves */}
+      <path d="M10,5 Q12,8 10,11" fill="none" stroke="#000" strokeWidth="1" />
+      <path d="M12,3 Q15,8 12,13" fill="none" stroke="#000" strokeWidth="1" />
+    </svg>
+  )
+}
+
+// Shutdown icon for start menu
+function ShutdownIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" style={{ imageRendering: 'pixelated' }}>
+      {/* Computer icon */}
+      <rect x="2" y="2" width="12" height="9" fill="#808080" stroke="#000" strokeWidth="1" />
+      <rect x="3" y="3" width="10" height="7" fill="#000080" />
+      {/* Stand */}
+      <rect x="6" y="11" width="4" height="2" fill="#808080" />
+      <rect x="4" y="13" width="8" height="1" fill="#808080" />
+    </svg>
+  )
+}
+
 function StartMenuItem({ item, onClick }) {
   const [showSubmenu, setShowSubmenu] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
 
   return (
     <div
-      style={{ position: 'relative' }}
+      className="win98-start-menu-item"
       onMouseEnter={() => {
         setIsHovered(true)
         if (item.hasSubmenu) setShowSubmenu(true)
@@ -260,52 +238,24 @@ function StartMenuItem({ item, onClick }) {
     >
       <div
         onClick={item.hasSubmenu ? undefined : onClick}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-          padding: '8px 28px 8px 10px',
-          cursor: 'pointer',
-          backgroundColor: isHovered ? '#000080' : 'transparent',
-          color: isHovered ? '#ffffff' : '#000000',
-          fontSize: '14px',
-          whiteSpace: 'nowrap',
-        }}
+        className={`win98-start-menu-item-content ${isHovered ? 'hovered' : ''}`}
       >
-        {item.icon ? (
-          <img 
-            src={item.icon} 
-            alt="" 
-            draggable={false}
-            style={{ width: '22px', height: '22px', imageRendering: 'pixelated' }} 
-          />
-        ) : (
-          <span style={{ width: '22px' }}></span>
-        )}
-        <span style={{ flex: 1 }}>{item.label}</span>
+        <span className="win98-start-menu-icon">
+          {item.isShutdown ? (
+            <ShutdownIcon />
+          ) : item.icon ? (
+            <img src={item.icon} alt="" draggable={false} />
+          ) : null}
+        </span>
+        <span className="win98-start-menu-label">{item.label}</span>
         {item.hasSubmenu && (
-          <span style={{ marginLeft: '10px' }}>▶</span>
+          <span className="win98-submenu-arrow">▶</span>
         )}
       </div>
 
       {/* Submenu */}
       {showSubmenu && item.submenu && (
-        <div
-          style={{
-            position: 'absolute',
-            left: '100%',
-            top: '-2px',
-            backgroundColor: '#c0c0c0',
-            border: '2px solid',
-            borderColor: '#ffffff #808080 #808080 #ffffff',
-            boxShadow: '2px 2px 0 #000000',
-            minWidth: '180px',
-            zIndex: 601,
-            userSelect: 'none',
-            WebkitUserSelect: 'none',
-          }}
-          onDragStart={(e) => e.preventDefault()}
-        >
+        <div className="win98-submenu" onDragStart={(e) => e.preventDefault()}>
           {item.submenu.map((subitem, index) => (
             <SubmenuItem key={index} item={subitem} />
           ))}
@@ -323,29 +273,14 @@ function SubmenuItem({ item }) {
       onClick={item.action}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-        padding: '8px 28px 8px 10px',
-        cursor: 'pointer',
-        backgroundColor: isHovered ? '#000080' : 'transparent',
-        color: isHovered ? '#ffffff' : '#000000',
-        fontSize: '14px',
-        whiteSpace: 'nowrap',
-      }}
+      className={`win98-submenu-item ${isHovered ? 'hovered' : ''}`}
     >
-      {item.icon ? (
-        <img 
-          src={item.icon} 
-          alt="" 
-          draggable={false}
-          style={{ width: '22px', height: '22px', imageRendering: 'pixelated' }} 
-        />
-      ) : (
-        <span style={{ width: '22px' }}></span>
-      )}
-      <span>{item.label}</span>
+      <span className="win98-submenu-item-icon">
+        {item.icon ? (
+          <img src={item.icon} alt="" draggable={false} />
+        ) : null}
+      </span>
+      <span className="win98-submenu-item-label">{item.label}</span>
     </div>
   )
 }

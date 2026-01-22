@@ -117,15 +117,17 @@ function AmbientGlow({
   }, [])
 
   // Boost color saturation and vibrancy
-  const boostColor = useCallback((color, saturationFactor = 1.4, brightnessFactor = 1.25) => {
+  const boostColor = useCallback((color, saturationFactor = 1.3, brightnessFactor = 1.2) => {
     const max = Math.max(color.r, color.g, color.b)
     const min = Math.min(color.r, color.g, color.b)
     const mid = (max + min) / 2
     
+    // Enhance saturation
     let r = mid + (color.r - mid) * saturationFactor
     let g = mid + (color.g - mid) * saturationFactor
     let b = mid + (color.b - mid) * saturationFactor
     
+    // Apply brightness boost
     r = r * brightnessFactor
     g = g * brightnessFactor
     b = b * brightnessFactor
@@ -184,26 +186,23 @@ function AmbientGlow({
     let primary, secondary, accent
     
     if (extractedColors.length >= 3) {
-      // Gradient with multiple stops
-      primary = boostColor(extractedColors[0], 1.5, 1.3)
-      secondary = boostColor(extractedColors[Math.floor(extractedColors.length / 2)], 1.4, 1.25)
-      accent = boostColor(extractedColors[extractedColors.length - 1], 1.5, 1.3)
+      primary = boostColor(extractedColors[0], 1.4, 1.25)
+      secondary = boostColor(extractedColors[Math.floor(extractedColors.length / 2)], 1.3, 1.2)
+      accent = boostColor(extractedColors[extractedColors.length - 1], 1.4, 1.25)
     } else if (extractedColors.length === 2) {
-      // Two-color gradient
-      primary = boostColor(extractedColors[0], 1.5, 1.3)
-      secondary = boostColor(blendColors(extractedColors[0], extractedColors[1], 0.5), 1.4, 1.25)
-      accent = boostColor(extractedColors[1], 1.5, 1.3)
+      primary = boostColor(extractedColors[0], 1.4, 1.25)
+      secondary = boostColor(blendColors(extractedColors[0], extractedColors[1], 0.5), 1.3, 1.2)
+      accent = boostColor(extractedColors[1], 1.4, 1.25)
     } else {
-      // Single color - create variations
+      // Single color - create subtle variations
       const base = extractedColors[0]
-      primary = boostColor(base, 1.5, 1.3)
-      secondary = boostColor(base, 1.3, 1.15)
-      // Create a slight hue shift for accent
+      primary = boostColor(base, 1.4, 1.25)
+      secondary = boostColor(base, 1.25, 1.15)
       accent = boostColor({
-        r: Math.min(255, base.r + 20),
+        r: Math.min(255, base.r + 15),
         g: base.g,
-        b: Math.max(0, base.b - 20),
-      }, 1.4, 1.2)
+        b: Math.max(0, base.b - 15),
+      }, 1.3, 1.2)
     }
     
     setColors({ primary, secondary, accent })
@@ -230,9 +229,37 @@ function AmbientGlow({
   } : colors
 
   const formatRGB = (color) => `rgb(${color.r}, ${color.g}, ${color.b})`
+  
+  // Set CSS variables on crt-wrapper for liquid glass border to use
+  useEffect(() => {
+    const { primary, secondary, accent } = displayColors
+    
+    // Find the crt-wrapper element and set colors directly on it
+    const wrapper = document.querySelector('.crt-wrapper')
+    if (wrapper) {
+      wrapper.style.setProperty('--glass-primary', formatRGB(primary))
+      wrapper.style.setProperty('--glass-secondary', formatRGB(secondary))
+      wrapper.style.setProperty('--glass-accent', formatRGB(accent))
+    }
+    
+    // Set on root for glass controls to use
+    const root = document.documentElement
+    root.style.setProperty('--glass-primary', formatRGB(primary))
+    root.style.setProperty('--glass-secondary', formatRGB(secondary))
+    root.style.setProperty('--glass-accent', formatRGB(accent))
+    // RGB values for use in rgba() and color effects
+    root.style.setProperty('--glass-glow-rgb', `${primary.r}, ${primary.g}, ${primary.b}`)
+  }, [displayColors])
+
+  // Determine CSS classes - start hidden, fade in when ready
+  const wrapperClasses = [
+    'ambient-glow-wrapper',
+    !showGlow ? 'booting' : '',
+    isReady && showGlow ? 'ready' : ''
+  ].filter(Boolean).join(' ')
 
   return (
-    <div className={`ambient-glow-wrapper ${!showGlow ? 'booting' : ''}`}>
+    <div className={wrapperClasses}>
       {/* Base diffuse layer - ultra soft background wash */}
       <div className="ambient-base-layer" 
         style={{ 

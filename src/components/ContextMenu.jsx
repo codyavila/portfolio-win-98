@@ -76,8 +76,8 @@ function ContextMenu({ x, y, items, onClose }) {
         borderColor: '#ffffff #808080 #808080 #ffffff',
         boxShadow: '2px 2px 0 #000000',
         zIndex: 900, // Below CRT effects (995+) so it receives CRT treatment
-        minWidth: '180px',
-        padding: '3px 0',
+        minWidth: '150px',
+        padding: '2px 0',
         // Hide until position is calculated to prevent jump
         visibility: isPositioned ? 'visible' : 'hidden'
       }}
@@ -90,7 +90,7 @@ function ContextMenu({ x, y, items, onClose }) {
             style={{
               height: '1px',
               backgroundColor: '#808080',
-              margin: '4px 2px',
+              margin: '3px 2px',
               borderBottom: '1px solid #ffffff'
             }}
           />
@@ -162,8 +162,8 @@ function ContextMenuItem({ item, onClick, onSubmenuOpen, onSubmenuClose, isSubme
         style={{
           display: 'flex',
           alignItems: 'center',
-          padding: '6px 28px 6px 28px',
-          fontSize: '14px',
+          padding: '4px 20px 4px 20px',
+          fontSize: '11px',
           cursor: item.disabled ? 'default' : 'pointer',
           color: item.disabled ? '#808080' : isHovered ? '#ffffff' : '#000000',
           backgroundColor: isHovered && !item.disabled ? '#000080' : 'transparent',
@@ -171,16 +171,16 @@ function ContextMenuItem({ item, onClick, onSubmenuOpen, onSubmenuClose, isSubme
         }}
       >
         {item.checked && (
-          <span style={{ position: 'absolute', left: '8px' }}>✓</span>
+          <span style={{ position: 'absolute', left: '6px' }}>✓</span>
         )}
         <span style={{ flex: 1 }}>{item.label}</span>
         {item.shortcut && (
-          <span style={{ marginLeft: '20px', color: item.disabled ? '#808080' : 'inherit' }}>
+          <span style={{ marginLeft: '16px', color: item.disabled ? '#808080' : 'inherit' }}>
             {item.shortcut}
           </span>
         )}
         {item.submenu && (
-          <span style={{ marginLeft: '8px' }}>▶</span>
+          <span style={{ marginLeft: '8px', fontSize: '8px' }}>▶</span>
         )}
       </div>
 
@@ -192,13 +192,13 @@ function ContextMenuItem({ item, onClick, onSubmenuOpen, onSubmenuClose, isSubme
             position: 'absolute',
             left: submenuPosition.left,
             right: submenuPosition.right,
-            top: '-3px',
+            top: '-2px',
             backgroundColor: '#c0c0c0',
             border: '2px solid',
             borderColor: '#ffffff #808080 #808080 #ffffff',
             boxShadow: '2px 2px 0 #000000',
-            minWidth: '150px',
-            padding: '3px 0',
+            minWidth: '130px',
+            padding: '2px 0',
             zIndex: 901, // Just above parent menu, still below CRT effects
             visibility: isSubmenuPositioned ? 'visible' : 'hidden'
           }}
@@ -210,7 +210,7 @@ function ContextMenuItem({ item, onClick, onSubmenuOpen, onSubmenuClose, isSubme
                 style={{
                   height: '1px',
                   backgroundColor: '#808080',
-                  margin: '4px 2px',
+                  margin: '3px 2px',
                   borderBottom: '1px solid #ffffff'
                 }}
               />
@@ -235,8 +235,8 @@ function SubmenuItem({ item }) {
       style={{
         display: 'flex',
         alignItems: 'center',
-        padding: '6px 28px 6px 28px',
-        fontSize: '14px',
+        padding: '4px 20px 4px 20px',
+        fontSize: '11px',
         cursor: item.disabled ? 'default' : 'pointer',
         color: item.disabled ? '#808080' : isHovered ? '#ffffff' : '#000000',
         backgroundColor: isHovered && !item.disabled ? '#000080' : 'transparent',

@@ -72,7 +72,7 @@ function DisplayProperties({ currentWallpaper, onWallpaperChange, onClose }) {
 
   return (
     <div style={{ 
-      padding: '12px', 
+      padding: '8px', 
       height: '100%', 
       display: 'flex', 
       flexDirection: 'column',
@@ -81,34 +81,38 @@ function DisplayProperties({ currentWallpaper, onWallpaperChange, onClose }) {
       {/* Tabs */}
       <div style={{ 
         display: 'flex', 
-        borderBottom: '1px solid #808080',
-        marginBottom: '-1px',
+        marginBottom: '-2px',
+        paddingLeft: '4px',
       }}>
-        {['Background', 'Screen Saver', 'Appearance'].map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab.toLowerCase().replace(' ', '-'))}
-            style={{
-              padding: '6px 16px',
-              border: '2px solid',
-              borderColor: activeTab === tab.toLowerCase().replace(' ', '-') 
-                ? '#ffffff #808080 #c0c0c0 #ffffff' 
-                : '#c0c0c0 #c0c0c0 #808080 #c0c0c0',
-              backgroundColor: activeTab === tab.toLowerCase().replace(' ', '-') 
-                ? '#c0c0c0' 
-                : '#b0b0b0',
-              marginRight: '2px',
-              marginBottom: activeTab === tab.toLowerCase().replace(' ', '-') ? '-2px' : '0',
-              zIndex: activeTab === tab.toLowerCase().replace(' ', '-') ? 1 : 0,
-              position: 'relative',
-              fontFamily: 'inherit',
-              fontSize: '14px',
-              cursor: 'pointer',
-            }}
-          >
-            {tab}
-          </button>
-        ))}
+        {['Background', 'Screen Saver', 'Appearance'].map((tab) => {
+          const tabId = tab.toLowerCase().replace(' ', '-')
+          const isActive = activeTab === tabId
+          return (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tabId)}
+              style={{
+                padding: '3px 8px',
+                border: '2px solid',
+                borderColor: isActive 
+                  ? '#ffffff #808080 #c0c0c0 #ffffff' 
+                  : '#ffffff #808080 #808080 #ffffff',
+                borderBottom: isActive ? '2px solid #c0c0c0' : '2px solid #808080',
+                backgroundColor: '#c0c0c0',
+                marginRight: '2px',
+                position: 'relative',
+                top: isActive ? '2px' : '0',
+                fontFamily: "'W95FA', 'MS Sans Serif', Arial, sans-serif",
+                fontSize: '11px',
+                cursor: 'pointer',
+                color: '#000000',
+                zIndex: isActive ? 2 : 1,
+              }}
+            >
+              {tab}
+            </button>
+          )
+        })}
       </div>
 
       {/* Tab Content */}
@@ -116,58 +120,58 @@ function DisplayProperties({ currentWallpaper, onWallpaperChange, onClose }) {
         flex: 1, 
         border: '2px solid',
         borderColor: '#ffffff #808080 #808080 #ffffff',
-        padding: '16px',
+        padding: '10px',
         backgroundColor: '#c0c0c0',
       }}>
         {activeTab === 'background' && (
-          <div style={{ display: 'flex', gap: '20px', height: '100%' }}>
+          <div style={{ display: 'flex', gap: '12px', height: '100%' }}>
             {/* Preview Monitor */}
             <div style={{ 
-              flex: '0 0 200px',
+              flex: '0 0 140px',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
             }}>
               <div style={{
-                width: '160px',
-                height: '120px',
-                border: '8px solid #2a2a2a',
-                borderRadius: '4px',
-                boxShadow: 'inset 0 0 10px rgba(0,0,0,0.5)',
+                width: '120px',
+                height: '90px',
+                border: '6px solid #2a2a2a',
+                borderRadius: '3px',
+                boxShadow: 'inset 0 0 8px rgba(0,0,0,0.5)',
                 ...getPreviewStyle(selectedWallpaper),
               }}>
                 {/* Mini window preview */}
                 <div style={{
-                  width: '60px',
-                  height: '40px',
-                  margin: '30px auto',
+                  width: '50px',
+                  height: '30px',
+                  margin: '22px auto',
                   backgroundColor: '#c0c0c0',
                   border: '2px solid',
                   borderColor: '#ffffff #808080 #808080 #ffffff',
                 }}>
                   <div style={{
-                    height: '12px',
+                    height: '10px',
                     background: 'linear-gradient(90deg, #000080, #1084d0)',
                   }}></div>
                 </div>
               </div>
               <div style={{
-                width: '180px',
-                height: '15px',
+                width: '130px',
+                height: '12px',
                 backgroundColor: '#2a2a2a',
-                borderRadius: '0 0 4px 4px',
+                borderRadius: '0 0 3px 3px',
                 marginTop: '-2px',
               }}></div>
-              <span style={{ marginTop: '8px', fontSize: '12px' }}>Monitor</span>
+              <span style={{ marginTop: '6px', fontSize: '11px' }}>Monitor</span>
             </div>
 
             {/* Wallpaper Selection */}
             <div style={{ flex: 1 }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px' }}>
+              <label style={{ display: 'block', marginBottom: '4px', fontSize: '11px' }}>
                 Wallpaper:
               </label>
               <div style={{
-                height: '180px',
+                height: '140px',
                 border: '2px solid',
                 borderColor: '#808080 #ffffff #ffffff #808080',
                 backgroundColor: '#ffffff',
@@ -178,20 +182,21 @@ function DisplayProperties({ currentWallpaper, onWallpaperChange, onClose }) {
                     key={wp.id}
                     onClick={() => setSelectedWallpaper(wp.id)}
                     style={{
-                      padding: '4px 8px',
+                      padding: '2px 6px',
                       backgroundColor: selectedWallpaper === wp.id ? '#000080' : 'transparent',
                       color: selectedWallpaper === wp.id ? '#ffffff' : '#000000',
                       cursor: 'pointer',
-                      fontSize: '14px',
+                      fontSize: '11px',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '8px',
+                      gap: '6px',
                     }}
                   >
                     <div style={{
-                      width: '16px',
-                      height: '16px',
+                      width: '14px',
+                      height: '14px',
                       border: '1px solid #808080',
+                      flexShrink: 0,
                       ...getPreviewStyle(wp.id),
                     }}></div>
                     {wp.name}
@@ -203,16 +208,16 @@ function DisplayProperties({ currentWallpaper, onWallpaperChange, onClose }) {
         )}
 
         {activeTab === 'screen-saver' && (
-          <div style={{ textAlign: 'center', paddingTop: '40px', color: '#808080' }}>
+          <div style={{ textAlign: 'center', paddingTop: '30px', color: '#808080', fontSize: '11px' }}>
             <p>Screen saver settings are not available.</p>
-            <p style={{ marginTop: '10px', fontSize: '12px' }}>(Your screen doesn't need saving in 2024!)</p>
+            <p style={{ marginTop: '8px', fontSize: '10px' }}>(Your screen doesn't need saving in 2024!)</p>
           </div>
         )}
 
         {activeTab === 'appearance' && (
-          <div style={{ textAlign: 'center', paddingTop: '40px', color: '#808080' }}>
+          <div style={{ textAlign: 'center', paddingTop: '30px', color: '#808080', fontSize: '11px' }}>
             <p>Appearance settings are not available.</p>
-            <p style={{ marginTop: '10px', fontSize: '12px' }}>(The classic Windows 95 look is perfect as-is!)</p>
+            <p style={{ marginTop: '8px', fontSize: '10px' }}>(The classic CodyOS 95 look is perfect as-is!)</p>
           </div>
         )}
       </div>
@@ -221,20 +226,21 @@ function DisplayProperties({ currentWallpaper, onWallpaperChange, onClose }) {
       <div style={{ 
         display: 'flex', 
         justifyContent: 'flex-end', 
-        gap: '8px', 
-        marginTop: '12px',
+        gap: '6px', 
+        marginTop: '8px',
       }}>
         <button
           onClick={handleOK}
           style={{
-            padding: '6px 20px',
+            padding: '3px 12px',
             border: '2px solid',
             borderColor: '#ffffff #808080 #808080 #ffffff',
             backgroundColor: '#c0c0c0',
-            fontFamily: 'inherit',
-            fontSize: '14px',
+            fontFamily: "'W95FA', 'MS Sans Serif', Arial, sans-serif",
+            fontSize: '11px',
             cursor: 'pointer',
-            minWidth: '80px',
+            minWidth: '65px',
+            color: '#000000',
           }}
         >
           OK
@@ -242,14 +248,15 @@ function DisplayProperties({ currentWallpaper, onWallpaperChange, onClose }) {
         <button
           onClick={onClose}
           style={{
-            padding: '6px 20px',
+            padding: '3px 12px',
             border: '2px solid',
             borderColor: '#ffffff #808080 #808080 #ffffff',
             backgroundColor: '#c0c0c0',
-            fontFamily: 'inherit',
-            fontSize: '14px',
+            fontFamily: "'W95FA', 'MS Sans Serif', Arial, sans-serif",
+            fontSize: '11px',
             cursor: 'pointer',
-            minWidth: '80px',
+            minWidth: '65px',
+            color: '#000000',
           }}
         >
           Cancel
@@ -257,14 +264,15 @@ function DisplayProperties({ currentWallpaper, onWallpaperChange, onClose }) {
         <button
           onClick={handleApply}
           style={{
-            padding: '6px 20px',
+            padding: '3px 12px',
             border: '2px solid',
             borderColor: '#ffffff #808080 #808080 #ffffff',
             backgroundColor: '#c0c0c0',
-            fontFamily: 'inherit',
-            fontSize: '14px',
+            fontFamily: "'W95FA', 'MS Sans Serif', Arial, sans-serif",
+            fontSize: '11px',
             cursor: 'pointer',
-            minWidth: '80px',
+            minWidth: '65px',
+            color: '#000000',
           }}
         >
           Apply

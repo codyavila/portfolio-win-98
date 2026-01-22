@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- CodyOS 95 Logo - Clean 2x2 flag with beveled edges -->
+  
+  <!-- Red square (top-left) -->
+  <rect x="4" y="4" width="11" height="11" fill="#FF0000"/>
+  <rect x="4" y="4" width="11" height="2" fill="#FF6666"/>
+  <rect x="4" y="4" width="2" height="11" fill="#FF6666"/>
+  <rect x="13" y="4" width="2" height="11" fill="#AA0000"/>
+  <rect x="4" y="13" width="11" height="2" fill="#AA0000"/>
+  
+  <!-- Green square (top-right) -->
+  <rect x="17" y="4" width="11" height="11" fill="#00BB00"/>
+  <rect x="17" y="4" width="11" height="2" fill="#66FF66"/>
+  <rect x="17" y="4" width="2" height="11" fill="#66FF66"/>
+  <rect x="26" y="4" width="2" height="11" fill="#007700"/>
+  <rect x="17" y="13" width="11" height="2" fill="#007700"/>
+  
+  <!-- Blue square (bottom-left) -->
+  <rect x="4" y="17" width="11" height="11" fill="#0066FF"/>
+  <rect x="4" y="17" width="11" height="2" fill="#6699FF"/>
+  <rect x="4" y="17" width="2" height="11" fill="#6699FF"/>
+  <rect x="13" y="17" width="2" height="11" fill="#0044AA"/>
+  <rect x="4" y="26" width="11" height="2" fill="#0044AA"/>
+  
+  <!-- Yellow square (bottom-right) -->
+  <rect x="17" y="17" width="11" height="11" fill="#FFCC00"/>
+  <rect x="17" y="17" width="11" height="2" fill="#FFEE66"/>
+  <rect x="17" y="17" width="2" height="11" fill="#FFEE66"/>
+  <rect x="26" y="17" width="2" height="11" fill="#AA8800"/>
+  <rect x="17" y="26" width="11" height="2" fill="#AA8800"/>
+  
+  <!-- Black outline -->
+  <rect x="3" y="3" width="13" height="13" fill="none" stroke="#000" stroke-width="1"/>
+  <rect x="16" y="3" width="13" height="13" fill="none" stroke="#000" stroke-width="1"/>
+  <rect x="3" y="16" width="13" height="13" fill="none" stroke="#000" stroke-width="1"/>
+  <rect x="16" y="16" width="13" height="13" fill="none" stroke="#000" stroke-width="1"/>
+</svg>

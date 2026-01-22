@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 
-// Authentic Windows 95 cursor images as data URIs (base64 encoded PNGs)
+// Authentic CodyOS 95 cursor images as data URIs (base64 encoded PNGs)
 // These are pixel-perfect recreations of the original cursors
 const CursorImages = {
   // Default arrow - classic Win95 pointer
@@ -29,115 +29,115 @@ const CursorImages = {
   help: '/cursors/help.png',
 }
 
-// Cursor sizes for each type
+// Cursor sizes for each type (scaled down for authentic Win98 feel)
 const CursorSizes = {
-  default: { width: 22, height: 34 },
-  text: { width: 12, height: 24 },
-  pointer: { width: 22, height: 30 },
-  move: { width: 24, height: 24 },
-  grabbing: { width: 22, height: 22 },
-  resizeEW: { width: 24, height: 16 },
-  resizeNS: { width: 16, height: 24 },
-  resizeNESW: { width: 22, height: 22 },
-  resizeNWSE: { width: 22, height: 22 },
-  notAllowed: { width: 24, height: 24 },
-  wait: { width: 18, height: 28 },
-  help: { width: 24, height: 28 },
+  default: { width: 12, height: 19 },
+  text: { width: 7, height: 14 },
+  pointer: { width: 12, height: 17 },
+  move: { width: 15, height: 15 },
+  grabbing: { width: 14, height: 14 },
+  resizeEW: { width: 15, height: 9 },
+  resizeNS: { width: 9, height: 15 },
+  resizeNESW: { width: 14, height: 14 },
+  resizeNWSE: { width: 14, height: 14 },
+  notAllowed: { width: 15, height: 15 },
+  wait: { width: 11, height: 17 },
+  help: { width: 15, height: 17 },
 }
 
 // Cursor hotspots (offset from top-left where the click point is)
 const CursorHotspots = {
   default: { x: 0, y: 0 },
-  text: { x: 6, y: 12 },
-  pointer: { x: 6, y: 0 },
-  move: { x: 12, y: 12 },
-  grabbing: { x: 11, y: 11 },
-  resizeEW: { x: 12, y: 8 },
-  resizeNS: { x: 8, y: 12 },
-  resizeNESW: { x: 11, y: 11 },
-  resizeNWSE: { x: 11, y: 11 },
-  notAllowed: { x: 12, y: 12 },
-  wait: { x: 9, y: 14 },
+  text: { x: 3, y: 7 },
+  pointer: { x: 3, y: 0 },
+  move: { x: 7, y: 7 },
+  grabbing: { x: 7, y: 7 },
+  resizeEW: { x: 7, y: 4 },
+  resizeNS: { x: 4, y: 7 },
+  resizeNESW: { x: 7, y: 7 },
+  resizeNWSE: { x: 7, y: 7 },
+  notAllowed: { x: 7, y: 7 },
+  wait: { x: 5, y: 8 },
   help: { x: 0, y: 0 },
 }
 
-// Inline SVG fallbacks that look like authentic Win95 cursors
+// Inline SVG fallbacks that look like authentic Win95 cursors (scaled down)
 const CursorSVGs = {
   default: (
-    <svg width="22" height="34" viewBox="0 0 22 34" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
-      <path d="M2 2V30L7 25L11 33L15 31L11 23H19L2 2Z" fill="white"/>
-      <path d="M0 0V32L6 26L10 34L16 32L12 24H22L0 0ZM2 2L19 23H11L15 31L11 33L7 25L2 30V2Z" fill="black"/>
+    <svg width="12" height="19" viewBox="0 0 12 19" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
+      <path d="M1 1V17L4 14L6 18L8 17L6 13H11L1 1Z" fill="white"/>
+      <path d="M0 0V18L4 14L6 19L9 17L7 13H12L0 0ZM1 1L11 13H6L8 17L6 18L4 14L1 17V1Z" fill="black"/>
     </svg>
   ),
   text: (
-    <svg width="12" height="24" viewBox="0 0 12 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
-      <path d="M1 1H5L6 3L7 1H11M6 3V21M1 23H5L6 21L7 23H11" stroke="white" strokeWidth="2"/>
-      <path d="M1 1H5L6 3L7 1H11M6 3V21M1 23H5L6 21L7 23H11" stroke="black" strokeWidth="1"/>
+    <svg width="7" height="14" viewBox="0 0 7 14" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
+      <path d="M1 1H3L3.5 2L4 1H6M3.5 2V12M1 13H3L3.5 12L4 13H6" stroke="white" strokeWidth="2"/>
+      <path d="M1 1H3L3.5 2L4 1H6M3.5 2V12M1 13H3L3.5 12L4 13H6" stroke="black" strokeWidth="1"/>
     </svg>
   ),
   pointer: (
-    <svg width="22" height="30" viewBox="0 0 22 30" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
-      <path d="M6 0V16H3V19H0V22H3V25H6V28H17V25H20V16H17V13H14V10H11V7H9V0H6Z" fill="white"/>
-      <path d="M6 0V16H3V19H0V22H3V25H6V28H17V25H20V16H17V13H14V10H11V7H9V0H6Z" fill="none" stroke="black"/>
+    <svg width="12" height="17" viewBox="0 0 12 17" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
+      <path d="M3 0V9H1V11H0V12H1V14H3V16H10V14H11V9H10V7H8V5H6V4H5V0H3Z" fill="white"/>
+      <path d="M3 0V9H1V11H0V12H1V14H3V16H10V14H11V9H10V7H8V5H6V4H5V0H3Z" fill="none" stroke="black"/>
     </svg>
   ),
   move: (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
-      <path d="M12 0L16 5H13V9H17V6L22 10V14L17 18V15H13V19H16L12 24L8 19H11V15H7V18L2 14V10L7 6V9H11V5H8L12 0Z" fill="white"/>
-      <path d="M12 0L16 5H13V9H17V6L22 10V14L17 18V15H13V19H16L12 24L8 19H11V15H7V18L2 14V10L7 6V9H11V5H8L12 0Z" fill="none" stroke="black"/>
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
+      <path d="M7 0L10 3H8V5H10V3L14 7H14V8L10 12V10H8V12H10L7 15L4 12H6V10H4V12L0 8V7L4 3V5H6V3H4L7 0Z" fill="white"/>
+      <path d="M7 0L10 3H8V5H10V3L14 7H14V8L10 12V10H8V12H10L7 15L4 12H6V10H4V12L0 8V7L4 3V5H6V3H4L7 0Z" fill="none" stroke="black"/>
     </svg>
   ),
   grabbing: (
-    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
-      <path d="M4 8V5H7V2H10V5H13V2H16V5H19V8H21V16H19V19H16V22H7V19H4V16H1V11H4V8Z" fill="white"/>
-      <path d="M4 8V5H7V2H10V5H13V2H16V5H19V8H21V16H19V19H16V22H7V19H4V16H1V11H4V8Z" fill="none" stroke="black"/>
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
+      <path d="M2 5V3H4V1H6V3H8V1H10V3H12V5H13V10H12V12H10V14H4V12H2V10H1V7H2V5Z" fill="white"/>
+      <path d="M2 5V3H4V1H6V3H8V1H10V3H12V5H13V10H12V12H10V14H4V12H2V10H1V7H2V5Z" fill="none" stroke="black"/>
     </svg>
   ),
   resizeEW: (
-    <svg width="24" height="16" viewBox="0 0 24 16" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
-      <path d="M0 8L6 2V6H18V2L24 8L18 14V10H6V14L0 8Z" fill="white"/>
-      <path d="M0 8L6 2V6H18V2L24 8L18 14V10H6V14L0 8Z" fill="none" stroke="black"/>
+    <svg width="15" height="9" viewBox="0 0 15 9" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
+      <path d="M0 4L4 1V3H11V1L15 4L11 8V6H4V8L0 4Z" fill="white"/>
+      <path d="M0 4L4 1V3H11V1L15 4L11 8V6H4V8L0 4Z" fill="none" stroke="black"/>
     </svg>
   ),
   resizeNS: (
-    <svg width="16" height="24" viewBox="0 0 16 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
-      <path d="M8 0L14 6H10V18H14L8 24L2 18H6V6H2L8 0Z" fill="white"/>
-      <path d="M8 0L14 6H10V18H14L8 24L2 18H6V6H2L8 0Z" fill="none" stroke="black"/>
+    <svg width="9" height="15" viewBox="0 0 9 15" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
+      <path d="M4 0L8 4H6V11H8L4 15L0 11H3V4H0L4 0Z" fill="white"/>
+      <path d="M4 0L8 4H6V11H8L4 15L0 11H3V4H0L4 0Z" fill="none" stroke="black"/>
     </svg>
   ),
   resizeNESW: (
-    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
-      <path d="M22 0V8L18 4L4 18L8 22H0V14L4 18L18 4L14 0H22Z" fill="white"/>
-      <path d="M22 0V8L18 4L4 18L8 22H0V14L4 18L18 4L14 0H22Z" fill="none" stroke="black"/>
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
+      <path d="M14 0V5L11 2L3 11L5 14H0V9L3 11L11 3L9 0H14Z" fill="white"/>
+      <path d="M14 0V5L11 2L3 11L5 14H0V9L3 11L11 3L9 0H14Z" fill="none" stroke="black"/>
     </svg>
   ),
   resizeNWSE: (
-    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
-      <path d="M0 0H8L4 4L18 18L22 14V22H14L18 18L4 4L0 8V0Z" fill="white"/>
-      <path d="M0 0H8L4 4L18 18L22 14V22H14L18 18L4 4L0 8V0Z" fill="none" stroke="black"/>
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
+      <path d="M0 0H5L2 3L11 11L14 9V14H9L11 11L3 3L0 5V0Z" fill="white"/>
+      <path d="M0 0H5L2 3L11 11L14 9V14H9L11 11L3 3L0 5V0Z" fill="none" stroke="black"/>
     </svg>
   ),
   notAllowed: (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
-      <circle cx="12" cy="12" r="10" fill="white" stroke="black" strokeWidth="1"/>
-      <circle cx="12" cy="12" r="8" fill="none" stroke="#c00" strokeWidth="2"/>
-      <line x1="5" y1="5" x2="19" y2="19" stroke="#c00" strokeWidth="2"/>
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
+      <circle cx="7" cy="7" r="6" fill="white" stroke="black" strokeWidth="1"/>
+      <circle cx="7" cy="7" r="5" fill="none" stroke="#c00" strokeWidth="1.5"/>
+      <line x1="3" y1="3" x2="11" y2="11" stroke="#c00" strokeWidth="1.5"/>
     </svg>
   ),
   wait: (
-    <svg width="18" height="28" viewBox="0 0 18 28" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
-      <path d="M0 0H18V4H16V7L13 11V14L16 18V24H18V28H0V24H2V18L5 14V11L2 7V4H0V0Z" fill="white"/>
-      <path d="M0 0H18V4H16V7L13 11V14L16 18V24H18V28H0V24H2V18L5 14V11L2 7V4H0V0Z" fill="none" stroke="black"/>
-      <path d="M5 6H13L9 12L5 6Z" fill="#808080"/>
-      <path d="M5 22H13L9 16L5 22Z" fill="#808080"/>
+    <svg width="11" height="17" viewBox="0 0 11 17" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
+      <path d="M0 0H11V2H10V4L8 7V9L10 11V14H11V17H0V14H1V11L3 9V7L1 4V2H0V0Z" fill="white"/>
+      <path d="M0 0H11V2H10V4L8 7V9L10 11V14H11V17H0V14H1V11L3 9V7L1 4V2H0V0Z" fill="none" stroke="black"/>
+      <path d="M3 3H8L5.5 7L3 3Z" fill="#808080"/>
+      <path d="M3 14H8L5.5 10L3 14Z" fill="#808080"/>
     </svg>
   ),
   help: (
-    <svg width="24" height="28" viewBox="0 0 24 28" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
-      <path d="M2 2V24L6 20L9 27L13 25L10 18H16L2 2Z" fill="white"/>
-      <path d="M2 2V24L6 20L9 27L13 25L10 18H16L2 2Z" fill="none" stroke="black"/>
-      <circle cx="18" cy="8" r="5" fill="white" stroke="black"/>
-      <text x="16" y="11" fontSize="8" fontWeight="bold" fontFamily="sans-serif">?</text>
+    <svg width="15" height="17" viewBox="0 0 15 17" fill="none" xmlns="http://www.w3.org/2000/svg" style={{imageRendering: 'pixelated'}}>
+      <path d="M1 1V14L3 12L5 16L7 15L5 11H9L1 1Z" fill="white"/>
+      <path d="M1 1V14L3 12L5 16L7 15L5 11H9L1 1Z" fill="none" stroke="black"/>
+      <circle cx="11" cy="5" r="3" fill="white" stroke="black"/>
+      <text x="10" y="7" fontSize="5" fontWeight="bold" fontFamily="sans-serif">?</text>
     </svg>
   ),
 }

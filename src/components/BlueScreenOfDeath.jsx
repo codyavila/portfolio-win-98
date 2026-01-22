@@ -39,7 +39,7 @@ function BlueScreenOfDeath({ onDismiss }) {
         fontSize: '16px',
         lineHeight: '1.5',
         padding: '40px',
-        zIndex: 100000,
+        zIndex: 994, /* Below CRT effects (1001+) so it receives the CRT treatment */
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -58,7 +58,7 @@ function BlueScreenOfDeath({ onDismiss }) {
           fontWeight: 'bold',
         }}
       >
-        Windows
+        CodyOS
       </div>
 
       <div style={{ maxWidth: '700px', textAlign: 'left' }}>

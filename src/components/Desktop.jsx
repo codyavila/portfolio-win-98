@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
 import DesktopIcon from './DesktopIcon'
 
-const GRID_SIZE = 110
-const ICON_MARGIN = 10
-const DEFAULT_ICON_SIZE = { width: 90, height: 90 }
+const GRID_SIZE = 80
+const ICON_MARGIN = 6
+const DEFAULT_ICON_SIZE = { width: 75, height: 72 }
 
 function Desktop({ icons, onIconDoubleClick, onContextMenu }) {
   const desktopRef = useRef(null)
@@ -241,6 +241,12 @@ function Desktop({ icons, onIconDoubleClick, onContextMenu }) {
     return () => window.removeEventListener('resize', measure)
   }, [icons.length])
 
+  // Prevent native drag on the entire desktop
+  const preventNativeDrag = (e) => {
+    e.preventDefault()
+    return false
+  }
+
   return (
     <div
       ref={desktopRef}
@@ -248,6 +254,8 @@ function Desktop({ icons, onIconDoubleClick, onContextMenu }) {
       onMouseDown={handleDesktopMouseDown}
       onClick={handleDesktopClick}
       onContextMenu={onContextMenu}
+      onDragStart={preventNativeDrag}
+      onDragOver={preventNativeDrag}
     >
       {icons.map(icon => {
         const pos = getDisplayPosition(icon.id)

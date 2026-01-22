@@ -72,26 +72,26 @@ function ContactWindow() {
         alignItems: 'center', 
         justifyContent: 'center',
         height: '100%',
-        padding: '20px',
+        padding: '16px',
         backgroundColor: '#c0c0c0',
         textAlign: 'center'
       }}>
         <div style={{ 
-          fontSize: '14px',
-          marginBottom: '10px',
-          padding: '10px 20px',
+          fontSize: '11px',
+          marginBottom: '8px',
+          padding: '8px 16px',
           border: '2px solid',
           borderColor: '#808080 #ffffff #ffffff #808080',
           backgroundColor: '#c0c0c0'
         }}>
           Opening email client...
         </div>
-        <p style={{ fontSize: '14px', marginBottom: '16px' }}>
+        <p style={{ fontSize: '11px', marginBottom: '12px' }}>
           Or email: your.email@example.com
         </p>
         <button 
           onClick={() => setSent(false)}
-          style={{ fontSize: '14px', padding: '6px 16px' }}
+          style={{ fontSize: '11px', padding: '4px 12px' }}
         >
           New Message
         </button>
@@ -109,9 +109,9 @@ function ContactWindow() {
       <MenuBar menus={menus} />
       
       {/* Email fields */}
-      <div style={{ padding: '8px 12px', flexShrink: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', marginBottom: '6px' }}>
-          <label style={{ width: '60px', fontSize: '14px' }}>To:</label>
+      <div style={{ padding: '4px 8px', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', marginBottom: '4px' }}>
+          <label style={{ width: '50px', fontSize: '11px' }}>To:</label>
           <input 
             type="text" 
             value="your.email@example.com" 
@@ -119,15 +119,15 @@ function ContactWindow() {
             style={{ 
               flex: 1,
               backgroundColor: '#e0e0e0',
-              fontSize: '14px',
-              padding: '4px 6px',
+              fontSize: '11px',
+              padding: '2px 4px',
               minWidth: 0
             }}
           />
         </div>
         
-        <div style={{ display: 'flex', alignItems: 'center', marginBottom: '6px' }}>
-          <label style={{ width: '60px', fontSize: '14px' }}>From:</label>
+        <div style={{ display: 'flex', alignItems: 'center', marginBottom: '4px' }}>
+          <label style={{ width: '50px', fontSize: '11px' }}>From:</label>
           <input 
             type="email" 
             name="from"
@@ -136,15 +136,15 @@ function ContactWindow() {
             onChange={handleChange}
             style={{ 
               flex: 1,
-              fontSize: '14px',
-              padding: '4px 6px',
+              fontSize: '11px',
+              padding: '2px 4px',
               minWidth: 0
             }}
           />
         </div>
         
         <div style={{ display: 'flex', alignItems: 'center' }}>
-          <label style={{ width: '60px', fontSize: '14px' }}>Subject:</label>
+          <label style={{ width: '50px', fontSize: '11px' }}>Subject:</label>
           <input 
             type="text" 
             name="subject"
@@ -153,8 +153,8 @@ function ContactWindow() {
             onChange={handleChange}
             style={{ 
               flex: 1,
-              fontSize: '14px',
-              padding: '4px 6px',
+              fontSize: '11px',
+              padding: '2px 4px',
               minWidth: 0
             }}
           />
@@ -162,7 +162,7 @@ function ContactWindow() {
       </div>
       
       {/* Message body */}
-      <div style={{ flex: 1, padding: '6px 12px', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      <div style={{ flex: 1, padding: '4px 8px', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
         <textarea
           name="message"
           placeholder="Write your message here..."
@@ -170,31 +170,31 @@ function ContactWindow() {
           onChange={handleChange}
           style={{ 
             flex: 1,
-            fontSize: '14px',
-            padding: '6px',
+            fontSize: '11px',
+            padding: '4px',
             resize: 'none',
-            minHeight: '80px'
+            minHeight: '60px'
           }}
         />
       </div>
 
       {/* Button bar */}
       <div style={{ 
-        padding: '8px 12px', 
+        padding: '4px 8px', 
         display: 'flex', 
-        gap: '6px',
+        gap: '4px',
         borderTop: '1px solid #808080',
         flexShrink: 0
       }}>
         <button 
           onClick={handleSend}
-          style={{ fontSize: '14px', padding: '4px 16px' }}
+          style={{ fontSize: '11px', padding: '3px 12px' }}
         >
           Send
         </button>
         <button 
           onClick={handleClear}
-          style={{ fontSize: '14px', padding: '4px 16px' }}
+          style={{ fontSize: '11px', padding: '3px 12px' }}
         >
           Clear
         </button>

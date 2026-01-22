@@ -55,41 +55,41 @@ function ResumeWindow() {
       {/* Document area */}
       <div style={{ 
         flex: 1,
-        padding: '16px', 
+        padding: '12px', 
         backgroundColor: 'white', 
         overflow: 'auto',
         fontFamily: 'Times New Roman, Georgia, serif',
-        fontSize: '14px',
-        lineHeight: 1.5
+        fontSize: '11px',
+        lineHeight: 1.4
       }}>
         <div style={{ maxWidth: '100%' }}>
           <h1 style={{ 
             textAlign: 'center', 
-            fontSize: '20px', 
-            marginBottom: '4px',
+            fontSize: '16px', 
+            marginBottom: '3px',
             fontWeight: 'bold'
           }}>
             YOUR NAME
           </h1>
           <p style={{ 
             textAlign: 'center', 
-            fontSize: '13px', 
-            marginBottom: '16px',
+            fontSize: '10px', 
+            marginBottom: '12px',
             color: '#444'
           }}>
             your.email@example.com | github.com/yourusername | Your City
           </p>
 
-          <hr style={{ border: 'none', borderTop: '1px solid black', marginBottom: '10px' }} />
+          <hr style={{ border: 'none', borderTop: '1px solid black', marginBottom: '8px' }} />
 
-          <section style={{ marginBottom: '16px' }}>
+          <section style={{ marginBottom: '12px' }}>
             <h2 style={{ 
-              fontSize: '14px', 
+              fontSize: '11px', 
               fontWeight: 'bold', 
               textTransform: 'uppercase',
-              marginBottom: '6px',
+              marginBottom: '4px',
               borderBottom: '1px solid #999',
-              paddingBottom: '3px'
+              paddingBottom: '2px'
             }}>
               Summary
             </h2>
@@ -100,14 +100,14 @@ function ResumeWindow() {
             </p>
           </section>
 
-          <section style={{ marginBottom: '16px' }}>
+          <section style={{ marginBottom: '12px' }}>
             <h2 style={{ 
-              fontSize: '14px', 
+              fontSize: '11px', 
               fontWeight: 'bold', 
               textTransform: 'uppercase',
-              marginBottom: '6px',
+              marginBottom: '4px',
               borderBottom: '1px solid #999',
-              paddingBottom: '3px'
+              paddingBottom: '2px'
             }}>
               Technical Skills
             </h2>
@@ -118,26 +118,26 @@ function ResumeWindow() {
             <p><strong>Tools:</strong> Git, Docker, AWS, Linux, CI/CD</p>
           </section>
 
-          <section style={{ marginBottom: '16px' }}>
+          <section style={{ marginBottom: '12px' }}>
             <h2 style={{ 
-              fontSize: '14px', 
+              fontSize: '11px', 
               fontWeight: 'bold', 
               textTransform: 'uppercase',
-              marginBottom: '6px',
+              marginBottom: '4px',
               borderBottom: '1px solid #999',
-              paddingBottom: '3px'
+              paddingBottom: '2px'
             }}>
               Experience
             </h2>
-            <div style={{ marginBottom: '10px' }}>
+            <div style={{ marginBottom: '8px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <strong>Software Developer</strong>
                 <span>2022 - Present</span>
               </div>
-              <div style={{ fontStyle: 'italic', marginBottom: '6px' }}>
+              <div style={{ fontStyle: 'italic', marginBottom: '4px' }}>
                 Company Name, City
               </div>
-              <ul style={{ paddingLeft: '20px', margin: 0 }}>
+              <ul style={{ paddingLeft: '16px', margin: 0 }}>
                 <li>Built and maintained web applications using React and Node.js</li>
                 <li>Collaborated with team to implement new features</li>
                 <li>Improved application performance and user experience</li>
@@ -147,12 +147,12 @@ function ResumeWindow() {
 
           <section>
             <h2 style={{ 
-              fontSize: '14px', 
+              fontSize: '11px', 
               fontWeight: 'bold', 
               textTransform: 'uppercase',
-              marginBottom: '6px',
+              marginBottom: '4px',
               borderBottom: '1px solid #999',
-              paddingBottom: '3px'
+              paddingBottom: '2px'
             }}>
               Education
             </h2>
@@ -169,7 +169,7 @@ function ResumeWindow() {
 
       {/* Status bar */}
       <div className="status-bar" style={{ flexShrink: 0 }}>
-        <p className="status-bar-field" style={{ fontSize: '14px', padding: '4px 6px' }}>
+        <p className="status-bar-field" style={{ fontSize: '11px', padding: '2px 4px' }}>
           Resume.doc
         </p>
       </div>

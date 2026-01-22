@@ -1,41 +1,17 @@
-/* Classic Windows 95 Pixel Font - imported from CDNFonts */
+/* Classic CodyOS 95 Pixel Font - imported from CDNFonts */
 @import url('https://fonts.cdnfonts.com/css/w95fa');
 
-/* Hide native cursor inside CRT container - we use a custom DOM cursor instead */
-.crt-container,
-.crt-container * {
-  cursor: none !important;
+/* ================================
+   PREVENT FLASH OF UNSTYLED CONTENT
+   ================================ */
+
+/* Prevent transitions/animations on initial page load */
+html.loading * {
+  transition: none !important;
+  animation: none !important;
 }
 
-/* Custom cursor element - positioned to receive CRT effects */
-.custom-cursor {
-  position: absolute;
-  pointer-events: none;
-  z-index: 990; /* Just below CRT overlay effects (995+) so it gets the CRT treatment */
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-  -webkit-font-smoothing: none;
-}
-
-.custom-cursor svg {
-  display: block;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
-
-.crt-container input[type="text"], 
-.crt-container textarea {
-  cursor: text;
-}
-
-.crt-container .resize-n, 
-.crt-container .resize-s { cursor: ns-resize !important; }
-.crt-container .resize-e, 
-.crt-container .resize-w { cursor: ew-resize !important; }
-.crt-container .resize-ne, 
-.crt-container .resize-sw { cursor: nesw-resize !important; }
-.crt-container .resize-nw, 
-.crt-container .resize-se { cursor: nwse-resize !important; }
+/* Native cursor - using default browser cursors */
 
 * {
   margin: 0;
@@ -103,18 +79,45 @@ html, body {
   initial-value: rgb(0, 128, 128);
 }
 
+/* Liquid glass border color properties - registered for smooth transitions */
+@property --glass-primary {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(0, 128, 128);
+}
+
+@property --glass-secondary {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(0, 128, 128);
+}
+
+@property --glass-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(0, 128, 128);
+}
+
 /* Ambient glow wrapper - extends beyond viewport for full bleed effect */
 .ambient-glow-wrapper {
   position: fixed;
-  top: -350px;
-  left: -350px;
-  right: -350px;
-  bottom: -350px;
+  top: -150px;
+  left: -150px;
+  right: -150px;
+  bottom: -150px;
   z-index: 0;
-  overflow: visible;
+  overflow: hidden;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.5s ease-out;
+  /* Performance optimization */
+  will-change: opacity;
+  background-color: #000;
+}
+
+/* Show glow when ready (not booting) */
+.ambient-glow-wrapper.ready {
   opacity: 1;
-  transition: opacity 3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Hide glow during boot sequence */
@@ -122,7 +125,7 @@ html, body {
   opacity: 0;
 }
 
-/* Base diffuse layer - samples from center and edges */
+/* Base diffuse layer - soft ambient color wash */
 .ambient-base-layer {
   position: absolute;
   inset: 0;
@@ -131,275 +134,185 @@ html, body {
   --color-top: rgb(0, 128, 128);
   --color-left: rgb(0, 128, 128);
   --color-right: rgb(0, 128, 128);
-  background: 
-    /* Top edge - from topCenter sample */
-    radial-gradient(
-      ellipse 140% 70% at 50% 0%,
-      color-mix(in srgb, var(--color-top) 45%, transparent) 0%,
-      color-mix(in srgb, var(--color-top) 20%, transparent) 35%,
-      transparent 70%
-    ),
-    /* Bottom edge - from bottomCenter sample */
-    radial-gradient(
-      ellipse 120% 60% at 50% 100%,
-      color-mix(in srgb, var(--color-secondary) 40%, transparent) 0%,
-      color-mix(in srgb, var(--color-secondary) 15%, transparent) 40%,
-      transparent 70%
-    ),
-    /* Left edge - from centerLeft sample */
-    radial-gradient(
-      ellipse 60% 100% at 0% 50%,
-      color-mix(in srgb, var(--color-left) 35%, transparent) 0%,
-      color-mix(in srgb, var(--color-left) 12%, transparent) 45%,
-      transparent 70%
-    ),
-    /* Right edge - from centerRight sample */
-    radial-gradient(
-      ellipse 60% 100% at 100% 50%,
-      color-mix(in srgb, var(--color-right) 35%, transparent) 0%,
-      color-mix(in srgb, var(--color-right) 12%, transparent) 45%,
-      transparent 70%
-    ),
-    /* Center glow - from center sample */
-    radial-gradient(
-      ellipse 80% 80% at 50% 50%,
-      color-mix(in srgb, var(--color-primary) 20%, transparent) 0%,
-      color-mix(in srgb, var(--color-primary) 8%, transparent) 40%,
-      transparent 70%
-    );
-  filter: blur(150px);
-  opacity: 0.95;
-  /* Transition the custom properties for smooth color changes */
-  transition: 
-    --color-primary 3s cubic-bezier(0.25, 0.1, 0.25, 1),
-    --color-secondary 3s cubic-bezier(0.25, 0.1, 0.25, 1),
-    --color-top 3s cubic-bezier(0.25, 0.1, 0.25, 1),
-    --color-left 3s cubic-bezier(0.25, 0.1, 0.25, 1),
-    --color-right 3s cubic-bezier(0.25, 0.1, 0.25, 1);
-  will-change: --color-primary, --color-secondary, --color-top, --color-left, --color-right;
+  background: radial-gradient(
+    ellipse 80% 80% at 50% 50%,
+    var(--color-primary) 0%,
+    transparent 70%
+  );
+  filter: blur(80px);
+  opacity: 0.5;
+  /* Transition the registered color property - this works smoothly */
+  transition: --color-primary 1.2s ease-out;
 }
 
 /* ================================
-   CORNER BLOBS - Sample from screen corners
+   CORNER BLOBS - Soft corner color pools
    ================================ */
 .ambient-blob {
   position: absolute;
   border-radius: 50%;
-  filter: blur(200px);
-  opacity: 0.8;
+  filter: blur(80px);
+  opacity: 0.5;
   --color: rgb(0, 128, 128);
-  /* Transition the custom property for smooth color changes */
-  transition: --color 3s cubic-bezier(0.25, 0.1, 0.25, 1);
-  will-change: --color, transform;
-  mix-blend-mode: screen;
+  /* Transition registered color property - smooth animation */
+  transition: --color 1.2s ease-out;
 }
 
 /* Top-left corner blob */
 .ambient-blob-tl {
   top: -10%;
   left: -10%;
-  width: 50%;
-  height: 45%;
+  width: 45%;
+  height: 40%;
   background: radial-gradient(
     ellipse 100% 100% at 30% 30%,
-    color-mix(in srgb, var(--color) 75%, transparent) 0%,
-    color-mix(in srgb, var(--color) 40%, transparent) 30%,
-    color-mix(in srgb, var(--color) 15%, transparent) 55%,
-    transparent 75%
+    var(--color) 0%,
+    transparent 70%
   );
-  animation: cornerFloat1 28s ease-in-out infinite;
+  animation: cornerFloat1 30s ease-in-out infinite;
 }
 
 /* Top-right corner blob */
 .ambient-blob-tr {
   top: -10%;
   right: -10%;
-  width: 50%;
-  height: 45%;
+  width: 45%;
+  height: 40%;
   background: radial-gradient(
     ellipse 100% 100% at 70% 30%,
-    color-mix(in srgb, var(--color) 75%, transparent) 0%,
-    color-mix(in srgb, var(--color) 40%, transparent) 30%,
-    color-mix(in srgb, var(--color) 15%, transparent) 55%,
-    transparent 75%
+    var(--color) 0%,
+    transparent 70%
   );
-  animation: cornerFloat2 32s ease-in-out infinite;
-  animation-delay: -8s;
+  animation: cornerFloat2 35s ease-in-out infinite;
+  animation-delay: -10s;
 }
 
 /* Bottom-left corner blob */
 .ambient-blob-bl {
   bottom: -10%;
   left: -10%;
-  width: 50%;
-  height: 45%;
+  width: 45%;
+  height: 40%;
   background: radial-gradient(
     ellipse 100% 100% at 30% 70%,
-    color-mix(in srgb, var(--color) 70%, transparent) 0%,
-    color-mix(in srgb, var(--color) 35%, transparent) 32%,
-    color-mix(in srgb, var(--color) 12%, transparent) 55%,
-    transparent 75%
+    var(--color) 0%,
+    transparent 70%
   );
-  animation: cornerFloat3 30s ease-in-out infinite;
-  animation-delay: -15s;
+  animation: cornerFloat3 32s ease-in-out infinite;
+  animation-delay: -18s;
 }
 
 /* Bottom-right corner blob */
 .ambient-blob-br {
   bottom: -10%;
   right: -10%;
-  width: 50%;
-  height: 45%;
+  width: 45%;
+  height: 40%;
   background: radial-gradient(
     ellipse 100% 100% at 70% 70%,
-    color-mix(in srgb, var(--color) 70%, transparent) 0%,
-    color-mix(in srgb, var(--color) 35%, transparent) 32%,
-    color-mix(in srgb, var(--color) 12%, transparent) 55%,
-    transparent 75%
+    var(--color) 0%,
+    transparent 70%
   );
-  animation: cornerFloat4 26s ease-in-out infinite;
-  animation-delay: -20s;
+  animation: cornerFloat4 28s ease-in-out infinite;
+  animation-delay: -25s;
 }
 
-/* Very slow, subtle corner floating animations */
+/* Gentle corner floating animations */
 @keyframes cornerFloat1 {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-  }
-  33% {
-    transform: translate(2%, 3%) scale(1.03);
-  }
-  66% {
-    transform: translate(-1%, 1%) scale(0.98);
-  }
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(2%, 2%) scale(1.02); }
 }
 
 @keyframes cornerFloat2 {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-  }
-  40% {
-    transform: translate(-2%, 2%) scale(1.02);
-  }
-  70% {
-    transform: translate(1%, -1%) scale(0.99);
-  }
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-2%, 2%) scale(1.02); }
 }
 
 @keyframes cornerFloat3 {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-  }
-  35% {
-    transform: translate(3%, -2%) scale(1.04);
-  }
-  65% {
-    transform: translate(-2%, 1%) scale(0.97);
-  }
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(2%, -2%) scale(1.02); }
 }
 
 @keyframes cornerFloat4 {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-  }
-  45% {
-    transform: translate(-3%, -2%) scale(1.02);
-  }
-  80% {
-    transform: translate(2%, 1%) scale(0.98);
-  }
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-2%, -2%) scale(1.02); }
 }
 
 /* ================================
-   EDGE GLOW LAYERS - Sample from edge centers
+   EDGE GLOW LAYERS - Soft light spill from edges
    ================================ */
 .ambient-edge {
   position: absolute;
-  filter: blur(120px);
-  opacity: 0.75;
+  filter: blur(70px);
+  opacity: 0.4;
   --color: rgb(0, 128, 128);
-  /* Transition the custom property for smooth color changes */
-  transition: --color 3.5s cubic-bezier(0.25, 0.1, 0.25, 1);
-  will-change: --color;
+  /* Transition registered color property - smooth animation */
+  transition: --color 1.2s ease-out;
 }
 
 .ambient-edge-top {
-  top: -120px;
+  top: -100px;
   left: 15%;
   right: 15%;
-  height: 320px;
+  height: 250px;
   background: radial-gradient(
     ellipse 100% 100% at 50% 0%,
-    color-mix(in srgb, var(--color) 85%, transparent) 0%,
-    color-mix(in srgb, var(--color) 45%, transparent) 28%,
-    color-mix(in srgb, var(--color) 15%, transparent) 55%,
-    transparent 80%
+    var(--color) 0%,
+    transparent 70%
   );
-  animation: edgeBreath 12s ease-in-out infinite;
+  animation: edgeBreath 15s ease-in-out infinite;
 }
 
 .ambient-edge-bottom {
-  bottom: -100px;
+  bottom: -80px;
   left: 10%;
   right: 10%;
-  height: 280px;
+  height: 220px;
   background: radial-gradient(
     ellipse 100% 100% at 50% 100%,
-    color-mix(in srgb, var(--color) 80%, transparent) 0%,
-    color-mix(in srgb, var(--color) 40%, transparent) 30%,
-    color-mix(in srgb, var(--color) 12%, transparent) 58%,
-    transparent 80%
+    var(--color) 0%,
+    transparent 70%
   );
-  animation: edgeBreath 14s ease-in-out infinite;
-  animation-delay: -4s;
+  animation: edgeBreath 18s ease-in-out infinite;
+  animation-delay: -5s;
 }
 
 .ambient-edge-left {
-  left: -100px;
+  left: -80px;
   top: 15%;
   bottom: 15%;
-  width: 300px;
+  width: 220px;
   background: radial-gradient(
     ellipse 100% 80% at 0% 50%,
-    color-mix(in srgb, var(--color) 80%, transparent) 0%,
-    color-mix(in srgb, var(--color) 38%, transparent) 32%,
-    color-mix(in srgb, var(--color) 10%, transparent) 60%,
-    transparent 80%
+    var(--color) 0%,
+    transparent 70%
   );
-  animation: edgeBreath 13s ease-in-out infinite;
-  animation-delay: -7s;
+  animation: edgeBreath 16s ease-in-out infinite;
+  animation-delay: -8s;
 }
 
 .ambient-edge-right {
-  right: -100px;
+  right: -80px;
   top: 15%;
   bottom: 15%;
-  width: 300px;
+  width: 220px;
   background: radial-gradient(
     ellipse 100% 80% at 100% 50%,
-    color-mix(in srgb, var(--color) 80%, transparent) 0%,
-    color-mix(in srgb, var(--color) 38%, transparent) 32%,
-    color-mix(in srgb, var(--color) 10%, transparent) 60%,
-    transparent 80%
+    var(--color) 0%,
+    transparent 70%
   );
-  animation: edgeBreath 15s ease-in-out infinite;
-  animation-delay: -10s;
+  animation: edgeBreath 17s ease-in-out infinite;
+  animation-delay: -12s;
 }
 
-/* Slow breathing animation for edges */
+/* Gentle breathing animation */
 @keyframes edgeBreath {
-  0%, 100% {
-    opacity: 0.7;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.85;
-    transform: scale(1.02);
-  }
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.65; }
 }
 
 /* ================================
-   CENTER GLOW - Overall ambient presence
+   CENTER GLOW - Monitor light presence
    ================================ */
 .ambient-center-glow {
   position: absolute;
@@ -408,41 +321,44 @@ html, body {
   right: 20%;
   bottom: 20%;
   border-radius: 50%;
-  filter: blur(180px);
-  opacity: 0.5;
+  filter: blur(80px);
+  opacity: 0.35;
   --color: rgb(0, 128, 128);
   background: radial-gradient(
     ellipse 100% 100% at 50% 50%,
-    color-mix(in srgb, var(--color) 60%, transparent) 0%,
-    color-mix(in srgb, var(--color) 25%, transparent) 35%,
-    color-mix(in srgb, var(--color) 8%, transparent) 60%,
-    transparent 80%
+    var(--color) 0%,
+    transparent 70%
   );
-  /* Transition the custom property for smooth color changes */
-  transition: --color 4s cubic-bezier(0.25, 0.1, 0.25, 1);
+  /* Transition registered color property - smooth animation */
+  transition: --color 1.2s ease-out;
   animation: centerPulse 20s ease-in-out infinite;
-  mix-blend-mode: screen;
 }
 
 @keyframes centerPulse {
-  0%, 100% {
-    opacity: 0.45;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.6;
-    transform: scale(1.05);
-  }
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.55; }
 }
 
 body {
   font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
-  font-size: 14px;
+  font-size: 11px;
   /* Disable font smoothing for that crisp pixelated look */
   -webkit-font-smoothing: none;
   -moz-osx-font-smoothing: unset;
   font-smooth: never;
   text-rendering: optimizeSpeed;
+}
+
+/* Wrapper for CRT + liquid glass border */
+.crt-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  
+  /* Ensure pseudo-elements can extend beyond */
+  overflow: visible;
 }
 
 /* 4:3 Aspect Ratio Container */
@@ -461,43 +377,361 @@ body {
   perspective: 1000px;
 }
 
-/* Monitor bezel frame */
+/* Monitor bezel frame - CRT housing with premium finish */
 .monitor-frame {
   position: absolute;
   inset: -12px;
   border-radius: 16px;
   z-index: -1;
-  /* Bezel gradient - dark plastic/CRT housing look */
+  /* Bezel gradient - dark premium plastic/CRT housing */
   background: linear-gradient(
     145deg,
-    #2d2d2d 0%,
-    #1a1a1a 30%,
+    #3a3a3a 0%,
+    #252525 15%,
+    #1a1a1a 40%,
     #0d0d0d 70%,
-    #0a0a0a 100%
+    #080808 100%
   );
   /* Bezel depth and edge highlights */
   box-shadow:
     /* Outer edge highlight - plastic sheen */
-    inset 1px 1px 0 rgba(255, 255, 255, 0.1),
-    inset 2px 2px 4px rgba(255, 255, 255, 0.03),
-    inset -1px -1px 0 rgba(0, 0, 0, 0.4),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.15),
+    inset 2px 2px 6px rgba(255, 255, 255, 0.04),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.5),
     /* Inner screen recess - deep inset where glass meets frame */
-    inset 0 0 0 12px #050505,
-    inset 0 0 30px 12px rgba(0, 0, 0, 0.9),
-    /* Outer shadow for depth - monitor sitting on desk */
-    0 12px 40px rgba(0, 0, 0, 0.7),
-    0 4px 12px rgba(0, 0, 0, 0.5),
-    /* Screen glow bleeding through - dynamic based on content */
-    0 0 80px rgba(0, 128, 128, 0.25),
-    0 0 120px rgba(0, 128, 128, 0.15),
-    0 0 200px rgba(0, 128, 128, 0.08);
+    inset 0 0 0 12px #040404,
+    inset 0 0 40px 12px rgba(0, 0, 0, 0.95),
+    /* Outer shadow for depth - monitor floating */
+    0 16px 50px rgba(0, 0, 0, 0.8),
+    0 6px 16px rgba(0, 0, 0, 0.6);
+  
+  /* Glass color glow is now handled by liquid-glass-border */
 }
+
+/* ================================
+   LIQUID GLASS BORDER SYSTEM
+   Clean, minimal frosted glass aesthetic
+   ================================ */
+
+/* Primary liquid glass frame */
+.liquid-glass-border {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  right: -6px;
+  bottom: -6px;
+  border-radius: 12px;
+  z-index: -1;
+  pointer-events: none;
+  
+  /* Simple dark glass */
+  background: rgba(0, 0, 0, 0.3);
+  
+  /* Clean border */
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  
+  /* Static shadow - the color glow is handled by crt-wrapper::before */
+  box-shadow:
+    /* Inner highlight */
+    inset 1px 1px 0 rgba(255, 255, 255, 0.2),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.1),
+    /* Floating shadow */
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Top specular highlight */
+.liquid-glass-border::before {
+  display: none;
+}
+
+.liquid-glass-border .inner-rim {
+  display: none;
+}
+
+/* ================================
+   CONTROLS UI - Clean & Minimal
+   ================================ */
+
+/* Settings Button */
+.ctrl-btn {
+  position: fixed;
+  z-index: 1000;
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ctrl-btn:hover {
+  background: rgba(0, 0, 0, 0.5);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.ctrl-btn.active {
+  background: rgba(0, 0, 0, 0.6);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+.ctrl-settings {
+  bottom: 20px;
+  right: 20px;
+}
+
+.settings-icon {
+  transition: transform 0.3s ease;
+}
+
+.settings-icon.open {
+  transform: rotate(45deg);
+}
+
+/* Settings Panel */
+.ctrl-panel {
+  position: fixed;
+  bottom: 72px;
+  right: 20px;
+  z-index: 1000;
+  
+  width: 200px;
+  
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: all 0.2s ease;
+}
+
+.ctrl-panel.open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.ctrl-panel-inner {
+  padding: 8px;
+}
+
+/* Option row */
+.ctrl-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.ctrl-option:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ctrl-option input {
+  display: none;
+}
+
+/* Toggle switch */
+.ctrl-toggle {
+  position: relative;
+  width: 36px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.15);
+  transition: background 0.2s ease;
+}
+
+.ctrl-toggle::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+
+.ctrl-option input:checked + .ctrl-toggle {
+  background: #0a84ff;
+}
+
+.ctrl-option input:checked + .ctrl-toggle::after {
+  transform: translateX(14px);
+}
+
+/* Social Links */
+.ctrl-social {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 1000;
+  
+  display: flex;
+  gap: 8px;
+}
+
+.ctrl-social a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  width: 44px;
+  height: 44px;
+  
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.ctrl-social a:hover {
+  background: rgba(0, 0, 0, 0.5);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* ================================
+   ACCESSIBILITY MODES
+   ================================ */
+
+/* Fullscreen */
+.crt-wrapper.fullscreen {
+  width: 100vw;
+  height: 100vh;
+  padding: 0;
+}
+
+.crt-wrapper.fullscreen .crt-container {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.crt-wrapper.fullscreen .liquid-glass-border,
+.crt-wrapper.fullscreen .monitor-frame,
+.crt-wrapper.fullscreen .screen-border {
+  display: none;
+}
+
+/* No CRT Effects */
+.crt-container.no-crt-effects .crt-scanlines,
+.crt-container.no-crt-effects .crt-rgb-mask,
+.crt-container.no-crt-effects .crt-noise,
+.crt-container.no-crt-effects .crt-glow,
+.crt-container.no-crt-effects .crt-aberration,
+.crt-container.no-crt-effects .crt-warmth,
+.crt-container.no-crt-effects .crt-reflection,
+.crt-container.no-crt-effects .crt-scanbeam,
+.crt-container.no-crt-effects .crt-glitch {
+  display: none !important;
+}
+
+/* High Contrast */
+.crt-container.high-contrast .desktop {
+  filter: contrast(1.3) saturate(0.8);
+}
+
+.crt-container.high-contrast .window {
+  border: 2px solid #fff !important;
+}
+
+.crt-container.high-contrast .window-title-bar {
+  background: #000080 !important;
+}
+
+.crt-container.high-contrast .window-title-bar.inactive {
+  background: #444 !important;
+}
+
+/* ================================
+   RESPONSIVE
+   ================================ */
+@media (max-width: 768px) {
+  .ctrl-settings {
+    bottom: 12px;
+    right: 12px;
+  }
+  
+  .ctrl-panel {
+    bottom: 64px;
+    right: 12px;
+  }
+  
+  .ctrl-social {
+    bottom: 12px;
+    left: 12px;
+  }
+}
+
+/* ================================
+   AMBIENT COLOR AURA
+   Soft color glow behind the glass
+   ================================ */
+.crt-wrapper::before {
+  content: '';
+  position: absolute;
+  top: -30px;
+  left: -30px;
+  right: -30px;
+  bottom: -30px;
+  border-radius: 28px;
+  z-index: -2;
+  pointer-events: none;
+  
+  /* Soft color aura using registered property */
+  background: radial-gradient(
+    ellipse 100% 100% at 50% 50%,
+    var(--glass-primary, rgb(0, 128, 128)) 0%,
+    transparent 65%
+  );
+  
+  filter: blur(30px);
+  opacity: 0.6;
+  /* Transition via registered --glass-primary property */
+  transition: --glass-primary 1.2s ease-out;
+}
+
 
 /* Inner screen border - the actual CRT edge */
 .screen-border {
   position: absolute;
-  inset: 0;
-  border-radius: 8px;
+  inset: -1px; /* Extend slightly beyond to eliminate edge gaps */
+  border-radius: 9px; /* Slightly larger to match extended inset */
   pointer-events: none;
   z-index: 1000;
   /* Screen edge bevel - deeper recess */
@@ -506,8 +740,7 @@ body {
     inset -2px -2px 4px rgba(255, 255, 255, 0.04),
     inset 0 0 40px rgba(0, 0, 0, 0.5),
     inset 0 0 80px rgba(0, 0, 0, 0.3);
-  /* Glass-like screen border */
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  /* Removed 1px border that was creating visible gap */
 }
 
 /* ================================
@@ -538,6 +771,13 @@ body {
   z-index: 1001;
   border-radius: 8px;
   overflow: hidden;
+  opacity: 0;
+  /* Fade in after initial render to prevent flash */
+  animation: fadeInScanlines 0.3s ease-out 0.15s forwards;
+}
+
+@keyframes fadeInScanlines {
+  to { opacity: 1; }
 }
 
 /* Main scanlines - 4px pattern for 4K compatibility (divides evenly into 2160) */
@@ -590,9 +830,16 @@ body {
   mix-blend-mode: overlay;
 }
 
-/* CRT Power-on animation */
+/* CRT Power-on animation - only for first-time visitors */
 .crt-container {
   animation: crtPowerOn 0.8s cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+
+/* Skip the power-on animation for returning visitors */
+.crt-container.skip-boot-animation {
+  animation: none;
+  filter: brightness(1) saturate(1);
+  transform: scaleY(1) scaleX(1);
 }
 
 @keyframes crtPowerOn {
@@ -634,24 +881,33 @@ body {
   z-index: 997;
   border-radius: 8px;
   overflow: hidden;
-  opacity: 0.025;
+  opacity: 0;
   mix-blend-mode: overlay;
+  /* Delay showing noise until after initial render */
+  animation: fadeInNoise 0.5s ease-out 0.3s forwards;
+}
+
+@keyframes fadeInNoise {
+  to { opacity: 0.025; }
 }
 
 .crt-noise::before {
   content: '';
   position: absolute;
-  inset: -100%;
+  inset: 0;
   /* Use a larger base frequency to avoid moiré */
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
   animation: noiseMove 0.3s steps(4) infinite;
+  /* Delay the movement animation */
+  animation-delay: 0.5s;
 }
 
 @keyframes noiseMove {
   0% { transform: translate(0, 0); }
-  25% { transform: translate(-5px, -5px); }
-  50% { transform: translate(5px, 3px); }
-  75% { transform: translate(-3px, 5px); }
+  25% { transform: translate(-2px, -2px); }
+  50% { transform: translate(2px, 1px); }
+  75% { transform: translate(-1px, 2px); }
   100% { transform: translate(0, 0); }
 }
 
@@ -663,8 +919,14 @@ body {
   z-index: 1002;
   border-radius: 8px;
   overflow: hidden;
-  opacity: 0.04;
+  opacity: 0;
   mix-blend-mode: overlay;
+  /* Fade in after initial render to prevent flash */
+  animation: fadeInRgbMask 0.3s ease-out 0.2s forwards;
+}
+
+@keyframes fadeInRgbMask {
+  to { opacity: 0.04; }
 }
 
 .crt-rgb-mask::before {
@@ -773,11 +1035,18 @@ body {
     transparent 100%
   );
   animation: scanbeam 8s linear infinite;
+  animation-delay: 0.5s;
+  opacity: 0;
+}
+
+/* Fade in the scanbeam after initial load */
+html:not(.loading) .crt-scanbeam::before {
   opacity: 0.5;
+  transition: opacity 0.3s ease-out 0.3s;
 }
 
 @keyframes scanbeam {
-  0% { top: -100px; }
+  0% { top: -120px; }
   100% { top: 100%; }
 }
 
@@ -805,7 +1074,9 @@ body {
   border-radius: 8px;
   overflow: hidden;
   opacity: 0;
+  /* Delay glitch effect until after initial load */
   animation: hSyncGlitch 15s linear infinite;
+  animation-delay: 2s;
 }
 
 .crt-glitch::before {
@@ -941,7 +1212,7 @@ body {
 .screen-border::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 1px; /* Offset inward to match parent's -1px extension */
   border-radius: 8px;
   box-shadow:
     /* Deep inner shadow for glass depth */
@@ -1001,18 +1272,21 @@ body {
   }
 }
 
-/* Classic Windows 95 desktop */
+/* Classic CodyOS 95 desktop */
 .desktop {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0; /* Fill container edge-to-edge like CRT overlays */
   background-color: #008080; /* Default teal, can be overridden by inline style */
-  position: relative;
   display: flex;
   flex-direction: column;
-  transition: background-color 0.3s ease, background 0.3s ease;
-  border-radius: 6px;
+  border-radius: 8px; /* Match CRT container border-radius */
   /* Subtle inner glow to simulate phosphor illumination */
   box-shadow: inset 0 0 100px rgba(255, 255, 255, 0.03);
+}
+
+/* Only transition background after page is ready (when user changes wallpaper) */
+html:not(.loading) .desktop {
+  transition: background-color 0.3s ease, background 0.3s ease;
 }
 
 .desktop-area {
@@ -1027,6 +1301,11 @@ body {
   position: relative;
   height: 100%;
   width: 100%;
+  /* Prevent native drag */
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
 }
 
 /* Individual desktop icon */
@@ -1034,12 +1313,20 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 90px;
+  width: 75px;
   cursor: pointer;
-  padding: 6px;
+  padding: 4px;
   border: 1px solid transparent;
   user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
   position: absolute;
+  /* Prevent native drag */
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
 }
 
 .desktop-icon:hover {
@@ -1056,11 +1343,11 @@ body {
 }
 
 .desktop-icon.dragging {
-  z-index: 1000;
+  z-index: 985; /* Below cursor (990) and CRT effects (995+) */
   cursor: grabbing;
 }
 
-/* Windows 95 style icon drag - stippled outline */
+/* CodyOS 95 style icon drag - stippled outline */
 .desktop-icon.dragging .icon-image,
 .desktop-icon.dragging img {
   opacity: 0.5;
@@ -1091,11 +1378,11 @@ body {
   pointer-events: none;
 }
 
-/* Grid snap preview - Windows 95 stippled style */
+/* Grid snap preview - CodyOS 95 stippled style */
 .grid-preview {
   position: absolute;
-  width: 90px;
-  height: 90px;
+  width: 75px;
+  height: 72px;
   pointer-events: none;
   z-index: 1;
   /* Stippled pattern - Win95 XOR style */
@@ -1119,30 +1406,48 @@ body {
 
 .desktop-icon img,
 .desktop-icon .icon-image {
-  width: 48px;
-  height: 48px;
+  width: 32px;
+  height: 32px;
   image-rendering: pixelated;
   image-rendering: -moz-crisp-edges;
   image-rendering: crisp-edges;
   -ms-interpolation-mode: nearest-neighbor;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
+  /* Prevent native drag */
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
+  user-drag: none;
 }
 
-/* Ensure SVG icons scale properly */
+/* Ensure SVG icons scale properly and prevent drag */
 .desktop-icon img {
   pointer-events: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
 }
 
 .icon-label {
   font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
-  font-size: 14px;
+  font-size: 11px;
   color: white;
   text-align: center;
   text-shadow: 1px 1px 1px black;
   word-wrap: break-word;
-  max-width: 85px;
+  max-width: 70px;
+  line-height: 1.2;
   -webkit-font-smoothing: none;
   font-smooth: never;
+  /* Prevent native drag/select */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
 }
 
 /* Selection box (rubber band) */
@@ -1154,15 +1459,17 @@ body {
   z-index: 5;
 }
 
-/* Taskbar styles */
+/* ================================
+   AUTHENTIC CODYOS 95 TASKBAR
+   ================================ */
 .taskbar {
-  height: 40px;
+  height: 28px;
   background-color: #c0c0c0;
-  border-top: 2px solid #ffffff;
+  border-top: 1px solid #ffffff;
   display: flex;
   align-items: center;
-  padding: 3px 6px;
-  gap: 6px;
+  padding: 2px 2px;
+  gap: 0;
   position: relative;
   z-index: 500;
   flex-shrink: 0;
@@ -1170,84 +1477,178 @@ body {
   -webkit-user-select: none;
 }
 
+/* ================================
+   START BUTTON - The iconic Win98 Start button
+   ================================ */
 .start-button {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 3px;
   font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
   font-weight: bold;
-  padding: 4px 10px;
-  font-size: 14px;
-  height: 32px;
+  padding: 1px 5px 1px 3px;
+  font-size: 11px;
+  height: 22px;
+  min-width: 54px;
   border: 2px solid;
   border-color: #ffffff #808080 #808080 #ffffff;
   background-color: #c0c0c0;
   cursor: pointer;
   -webkit-font-smoothing: none;
   font-smooth: never;
+  box-shadow: inset 1px 1px 0 0 #dfdfdf;
+  margin-left: 2px;
 }
 
 .start-button:active,
 .start-button.active {
   border-color: #808080 #ffffff #ffffff #808080;
-  padding: 5px 9px 3px 11px;
+  box-shadow: inset -1px -1px 0 0 #dfdfdf;
+  padding: 2px 4px 0px 4px;
 }
 
-.start-button img {
-  width: 22px;
-  height: 22px;
+.start-button-icon {
+  width: 16px;
+  height: 16px;
   image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  flex-shrink: 0;
 }
 
+.start-button-text {
+  font-weight: bold;
+  letter-spacing: 0;
+}
+
+/* ================================
+   TASKBAR HANDLE/GRIPPER - Win98 style dividers
+   ================================ */
+.taskbar-handle {
+  width: 4px;
+  height: 20px;
+  margin: 0 2px;
+  background: 
+    linear-gradient(to right, 
+      #808080 0px, 
+      #808080 1px, 
+      #ffffff 1px, 
+      #ffffff 2px,
+      transparent 2px,
+      transparent 4px
+    );
+  cursor: default;
+  flex-shrink: 0;
+}
+
+/* ================================
+   QUICK LAUNCH - Iconic Win98 feature
+   ================================ */
+.quick-launch {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 0 2px;
+  height: 22px;
+}
+
+.quick-launch-btn {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.quick-launch-btn:hover {
+  border-color: #ffffff #808080 #808080 #ffffff;
+  background-color: #d4d4d4;
+}
+
+.quick-launch-btn:active {
+  border-color: #808080 #ffffff #ffffff #808080;
+}
+
+.quick-launch-btn img {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Old divider style - keep for compatibility */
 .taskbar-divider {
   width: 2px;
-  height: 32px;
+  height: 22px;
   border-left: 1px solid #808080;
   border-right: 1px solid #ffffff;
-  margin: 0 4px;
+  margin: 0 2px;
 }
 
+/* ================================
+   TASKBAR WINDOW BUTTONS
+   ================================ */
 .taskbar-windows {
   display: flex;
   flex: 1;
-  gap: 4px;
-  margin-left: 4px;
+  gap: 2px;
+  margin-left: 2px;
   overflow: hidden;
+  min-width: 0;
 }
 
 .taskbar-window-button {
-  min-width: 160px;
-  max-width: 220px;
-  height: 32px;
+  min-width: 100px;
+  max-width: 160px;
+  height: 22px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
+  gap: 4px;
+  padding: 2px 4px;
   font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
-  font-size: 14px;
+  font-size: 11px;
   text-align: left;
   overflow: hidden;
   background-color: #c0c0c0;
   border: 2px solid;
   border-color: #ffffff #808080 #808080 #ffffff;
-  flex-shrink: 0;
+  flex-shrink: 1;
   -webkit-font-smoothing: none;
   font-smooth: never;
+  cursor: pointer;
 }
 
-.taskbar-window-button:active,
+/* Active window button - pressed/sunken appearance (Win95 style) */
 .taskbar-window-button.active {
   border-color: #808080 #ffffff #ffffff #808080;
   background-color: #c0c0c0;
-  padding: 5px 7px 3px 9px;
+  padding: 3px 3px 1px 5px;
+  box-shadow: inset 1px 1px 0 0 #808080;
 }
 
+.taskbar-window-button:active {
+  border-color: #808080 #ffffff #ffffff #808080;
+}
+
+/* Minimized windows have normal raised appearance */
 .taskbar-window-button.minimized {
   border-color: #ffffff #808080 #808080 #ffffff;
+  background-color: #c0c0c0;
 }
 
 .taskbar-window-icon {
-  font-size: 18px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.taskbar-window-icon-img {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
   flex-shrink: 0;
 }
 
@@ -1257,23 +1658,200 @@ body {
   white-space: nowrap;
 }
 
+/* ================================
+   SYSTEM TRAY / NOTIFICATION AREA
+   ================================ */
 .taskbar-tray {
   display: flex;
   align-items: center;
+  margin-left: auto;
+  /* Sunken well appearance */
   border: 1px solid;
   border-color: #808080 #ffffff #ffffff #808080;
-  padding: 0 6px;
-  height: 32px;
+  padding: 0 2px;
+  height: 22px;
+  gap: 2px;
+  background-color: #c0c0c0;
+}
+
+.tray-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.tray-icon svg {
+  width: 16px;
+  height: 16px;
 }
 
 .taskbar-clock {
-  padding: 4px 10px;
+  padding: 1px 4px;
   font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
-  font-size: 14px;
-  min-width: 75px;
+  font-size: 11px;
   text-align: center;
   -webkit-font-smoothing: none;
   font-smooth: never;
+  white-space: nowrap;
+}
+
+/* ================================
+   CODYOS 95 START MENU
+   ================================ */
+.win98-start-menu {
+  position: absolute;
+  bottom: 28px;
+  left: 2px;
+  z-index: 600;
+  display: flex;
+  background-color: #c0c0c0;
+  border: 2px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  box-shadow: 2px 2px 0 #000000;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The iconic blue sidebar - CodyOS 95 */
+.win95-start-sidebar {
+  width: 21px;
+  background: linear-gradient(to top, #000080 0%, #1084d0 100%);
+  display: flex;
+  align-items: flex-end;
+  padding: 4px 2px;
+  flex-shrink: 0;
+}
+
+.win95-start-sidebar-text {
+  color: #c0c0c0;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 16px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  letter-spacing: 2px;
+  text-shadow: 1px 1px 0 #000;
+  display: flex;
+  align-items: baseline;
+}
+
+.win95-sidebar-windows {
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.win95-sidebar-95 {
+  font-weight: normal;
+  font-size: 16px;
+}
+
+/* Start menu items container */
+.win98-start-menu-items {
+  min-width: 180px;
+  padding: 2px 0;
+}
+
+/* Individual menu item */
+.win98-start-menu-item {
+  position: relative;
+}
+
+.win98-start-menu-item-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  cursor: pointer;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  color: #000000;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.win98-start-menu-item-content.hovered {
+  background-color: #000080;
+  color: #ffffff;
+}
+
+.win98-start-menu-icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.win98-start-menu-icon img {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.win98-start-menu-label {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.win98-submenu-arrow {
+  font-size: 8px;
+  margin-left: auto;
+}
+
+/* Submenu popup */
+.win98-submenu {
+  position: absolute;
+  left: 100%;
+  top: -2px;
+  background-color: #c0c0c0;
+  border: 2px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  box-shadow: 2px 2px 0 #000000;
+  min-width: 150px;
+  z-index: 601;
+  padding: 2px 0;
+}
+
+.win98-submenu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  cursor: pointer;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  color: #000000;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.win98-submenu-item.hovered {
+  background-color: #000080;
+  color: #ffffff;
+}
+
+.win98-submenu-item-icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.win98-submenu-item-icon img {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.win98-submenu-item-label {
+  white-space: nowrap;
 }
 
 /* Window styles */
@@ -1296,21 +1874,21 @@ body {
   bottom: 0;
 }
 
-/* Windows 95 Minimize animation - discrete wireframe-style steps */
+/* CodyOS 95 Minimize animation - discrete wireframe-style steps */
 .window-wrapper.minimizing {
   animation: windowMinimize95 120ms steps(3, end) forwards;
   pointer-events: none;
 }
 
 /* Hide window content during minimize, show only outline effect */
-.window-wrapper.minimizing .window {
+.window-wrapper.minimizing .win98-window {
   background: transparent !important;
   box-shadow: none !important;
   border: 2px solid #000;
   outline: 2px solid #fff;
 }
 
-.window-wrapper.minimizing .window > * {
+.window-wrapper.minimizing .win98-window > * {
   opacity: 0;
 }
 
@@ -1330,19 +1908,19 @@ body {
   }
 }
 
-/* Windows 95 Restore animation - discrete wireframe-style steps */
+/* CodyOS 95 Restore animation - discrete wireframe-style steps */
 .window-wrapper.restoring {
   animation: windowRestore95 120ms steps(3, end) forwards;
 }
 
-.window-wrapper.restoring .window {
+.window-wrapper.restoring .win98-window {
   background: transparent !important;
   box-shadow: none !important;
   border: 2px solid #000;
   outline: 2px solid #fff;
 }
 
-.window-wrapper.restoring .window > * {
+.window-wrapper.restoring .win98-window > * {
   opacity: 0;
 }
 
@@ -1361,22 +1939,22 @@ body {
   }
 }
 
-/* Windows 95 style dragging outline - stippled rectangle */
-.window-wrapper.dragging .window {
+/* CodyOS 95 style dragging outline - stippled rectangle */
+.window-wrapper.dragging .win98-window {
   background: transparent !important;
   box-shadow: none !important;
 }
 
-.window-wrapper.dragging .window > * {
+.window-wrapper.dragging .win98-window > * {
   visibility: hidden;
 }
 
-/* Create the classic Win95 stippled/XOR drag outline pattern */
-.window-wrapper.dragging .window::before {
+/* Create the classic Win98 stippled/XOR drag outline pattern */
+.window-wrapper.dragging .win98-window::before {
   content: '';
   position: absolute;
   inset: 0;
-  /* Stippled pattern using repeating gradient - mimics Win95 XOR pattern */
+  /* Stippled pattern using repeating gradient - mimics Win98 XOR pattern */
   background: 
     repeating-conic-gradient(
       #000 0% 25%, 
@@ -1397,9 +1975,426 @@ body {
   pointer-events: none;
 }
 
+/* ================================
+   AUTHENTIC CODYOS 95 WINDOW STYLING
+   ================================ */
+
+.win98-window {
+  min-width: 200px;
+  min-height: 140px;
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background-color: #c0c0c0;
+  /* Outer shadow for depth */
+  box-shadow: 
+    1px 1px 0 0 #000000,
+    2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.window-wrapper.maximized .win98-window {
+  min-width: 100%;
+  min-height: 100%;
+  box-shadow: none;
+}
+
+/* Outer bevel - creates the raised 3D edge */
+.win98-window-outer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  /* Classic Win98 outset border - white/light gray top-left, dark bottom-right */
+  border: 2px solid;
+  border-color: #dfdfdf #808080 #808080 #dfdfdf;
+  background-color: #c0c0c0;
+  min-height: 0;
+}
+
+/* Inner frame with second bevel layer */
+.win98-window-inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  /* Inner bevel - slightly darker colors for depth */
+  border: 1px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  min-height: 0;
+}
+
+/* ================================
+   TITLE BAR - The signature Win98 gradient
+   ================================ */
+
+.win98-title-bar {
+  display: flex !important;
+  align-items: center !important;
+  height: 18px !important;
+  padding: 2px 2px 2px 3px !important;
+  user-select: none !important;
+  cursor: move !important;
+  flex-shrink: 0 !important;
+  gap: 3px !important;
+}
+
+/* Active window - blue gradient */
+.win98-title-bar.active {
+  background: linear-gradient(
+    90deg,
+    #000080 0%,
+    #1084d0 100%
+  ) !important;
+}
+
+/* Inactive window - gray gradient */
+.win98-title-bar.inactive {
+  background: linear-gradient(
+    90deg,
+    #808080 0%,
+    #b5b5b5 100%
+  ) !important;
+}
+
+/* ================================
+   OVERRIDE 98.CSS TITLE BAR STYLES  
+   Prevent any 98.css leaking into our custom windows
+   ================================ */
+
+/* Block 98.css title-bar from affecting our windows */
+.win98-window .title-bar,
+.win98-window .title-bar-text,
+.win98-window .title-bar-controls,
+.win98-window .title-bar-controls button {
+  all: unset !important;
+  display: none !important;
+}
+
+/* Title bar icon */
+.win98-title-icon {
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-right: 2px;
+}
+
+.win98-title-icon img {
+  width: 14px;
+  height: 14px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.win98-title-icon-emoji {
+  font-size: 10px;
+  line-height: 1;
+}
+
+/* Title text */
+.win98-title-text {
+  flex: 1;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  letter-spacing: 0px;
+  /* Text shadow for that authentic CRT feel */
+  text-shadow: none;
+}
+
+.win98-title-bar.inactive .win98-title-text {
+  color: #c0c0c0;
+}
+
+/* ================================
+   TITLE BAR BUTTONS - Pixel-perfect Win98 buttons
+   Using pure CSS for icons to avoid 98.css conflicts
+   ================================ */
+
+.win98-title-controls {
+  display: flex !important;
+  gap: 2px !important;
+  margin-left: auto !important;
+  flex-shrink: 0 !important;
+  height: 14px !important;
+}
+
+/* Base button styles - completely override 98.css */
+.win98-title-btn {
+  all: unset !important;
+  box-sizing: border-box !important;
+  width: 16px !important;
+  height: 14px !important;
+  min-width: 16px !important;
+  min-height: 14px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  background-color: #c0c0c0 !important;
+  background-image: none !important;
+  display: block !important;
+  cursor: pointer !important;
+  position: relative !important;
+  
+  /* Classic 3D button bevel */
+  box-shadow:
+    inset -1px -1px 0 0 #404040,
+    inset 1px 1px 0 0 #ffffff,
+    inset -2px -2px 0 0 #808080,
+    inset 2px 2px 0 0 #dfdfdf !important;
+}
+
+.win98-title-btn:active {
+  box-shadow:
+    inset 1px 1px 0 0 #404040,
+    inset -1px -1px 0 0 #ffffff,
+    inset 2px 2px 0 0 #808080,
+    inset -2px -2px 0 0 #dfdfdf !important;
+}
+
+/* Icon container using ::after */
+.win98-title-btn::after {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  background-color: #000000 !important;
+  background-image: none !important;
+}
+
+.win98-title-btn:active::after {
+  transform: translate(1px, 1px) !important;
+}
+
+/* Minimize button - horizontal line at bottom */
+.win98-btn-minimize::after {
+  width: 6px !important;
+  height: 2px !important;
+  bottom: 3px !important;
+  left: 4px !important;
+  top: auto !important;
+}
+
+/* Maximize button - square outline */
+.win98-btn-maximize::after {
+  width: 7px !important;
+  height: 7px !important;
+  top: 2px !important;
+  left: 4px !important;
+  background-color: transparent !important;
+  border: 1px solid #000000 !important;
+  border-top-width: 2px !important;
+  box-sizing: border-box !important;
+}
+
+/* Restore button - overlapping windows */
+.win98-btn-restore::after {
+  width: 5px !important;
+  height: 5px !important;
+  top: 4px !important;
+  left: 3px !important;
+  background-color: #c0c0c0 !important;
+  border: 1px solid #000000 !important;
+  border-top-width: 2px !important;
+  box-sizing: border-box !important;
+}
+
+.win98-btn-restore::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  width: 5px !important;
+  height: 5px !important;
+  top: 2px !important;
+  left: 6px !important;
+  background-color: #c0c0c0 !important;
+  border: 1px solid #000000 !important;
+  border-top-width: 2px !important;
+  box-sizing: border-box !important;
+}
+
+.win98-btn-restore:active::before {
+  transform: translate(1px, 1px) !important;
+}
+
+/* Close button - X shape using borders */
+.win98-btn-close {
+  margin-left: 2px !important;
+}
+
+.win98-btn-close::after {
+  width: 8px !important;
+  height: 8px !important;
+  top: 2px !important;
+  left: 3px !important;
+  background-color: transparent !important;
+  /* Create X using a technique with pseudo elements */
+  background: 
+    linear-gradient(45deg, transparent 0%, transparent 43%, #000 43%, #000 57%, transparent 57%, transparent 100%),
+    linear-gradient(-45deg, transparent 0%, transparent 43%, #000 43%, #000 57%, transparent 57%, transparent 100%) !important;
+  background-size: 100% 100% !important;
+}
+
+/* ================================
+   WINDOW BODY - Content area with inset border
+   ================================ */
+
+.win98-window-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: #c0c0c0;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Content area gets the sunken look */
+.win98-window-body > * {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ================================
+   RESIZE GRIPPER - Bottom-right corner
+   ================================ */
+
+.win98-resize-gripper {
+  position: absolute;
+  bottom: 3px;
+  right: 3px;
+  width: 12px;
+  height: 12px;
+  cursor: se-resize;
+  z-index: 10;
+}
+
+.win98-resize-gripper svg {
+  display: block;
+}
+
+/* ================================
+   AUTHENTIC WIN98 MENU BAR
+   ================================ */
+
+.win98-menubar {
+  display: flex;
+  flex-direction: row;
+  padding: 2px 0;
+  background-color: #c0c0c0;
+  flex-shrink: 0;
+  position: relative;
+  /* Subtle bottom line to separate from content */
+  border-bottom: 1px solid #808080;
+  box-shadow: 0 1px 0 0 #ffffff;
+}
+
+.win98-menu-item {
+  position: relative;
+}
+
+.win98-menu-label {
+  padding: 2px 8px;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  cursor: default;
+  display: inline-block;
+  color: #000000;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  user-select: none;
+}
+
+.win98-menu-label:hover,
+.win98-menu-label.hovered {
+  background-color: #000080;
+  color: #ffffff;
+}
+
+.win98-menu-label.active {
+  background-color: #000080;
+  color: #ffffff;
+}
+
+.win98-menu-label u {
+  text-decoration: underline;
+}
+
+/* Dropdown menu */
+.win98-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background-color: #c0c0c0;
+  z-index: 1000;
+  min-width: 180px;
+  padding: 2px;
+  /* Classic Win98 raised border */
+  border: 1px solid;
+  border-color: #dfdfdf #404040 #404040 #dfdfdf;
+  box-shadow: 
+    inset 1px 1px 0 0 #ffffff,
+    inset -1px -1px 0 0 #808080,
+    2px 2px 0 0 #000000;
+}
+
+.win98-dropdown-item {
+  padding: 4px 24px 4px 24px;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #000000;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.win98-dropdown-item.hovered {
+  background-color: #000080;
+  color: #ffffff;
+}
+
+.win98-dropdown-item.disabled {
+  color: #808080;
+  cursor: default;
+  /* Win98 embossed disabled text effect */
+  text-shadow: 1px 1px 0 #ffffff;
+}
+
+.win98-dropdown-item.disabled.hovered {
+  background-color: transparent;
+  color: #808080;
+}
+
+.win98-shortcut {
+  margin-left: 24px;
+  color: inherit;
+}
+
+.win98-menu-separator {
+  height: 1px;
+  margin: 4px 2px;
+  background-color: #808080;
+  box-shadow: 0 1px 0 0 #ffffff;
+}
+
+/* ================================
+   BACKWARD COMPATIBILITY - Map old classes to new
+   ================================ */
+
+/* Keep .window styles for any remaining usages */
 .window {
-  min-width: 300px;
-  min-height: 180px;
+  min-width: 200px;
+  min-height: 140px;
   max-width: 100%;
   max-height: 100%;
   display: flex;
@@ -1497,35 +2492,60 @@ body {
   cursor: sw-resize;
 }
 
-/* Notepad-style text area */
+/* ================================
+   AUTHENTIC WIN98 INSET FIELD STYLING
+   For text areas, inputs, and content areas
+   ================================ */
+
+/* Sunken/inset border style for input fields */
+.win98-field-inset {
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: inset 1px 1px 0 0 #404040;
+}
+
+/* Notepad-style text area - authentic Win98 Notepad */
 .notepad-content {
   width: 100%;
   height: 100%;
-  min-height: 300px;
-  background-color: white;
+  min-height: 200px;
+  background-color: #ffffff;
+  /* Classic sunken field border */
   border: none;
-  padding: 8px;
-  font-family: 'Fixedsys', 'Lucida Console', 'Courier New', monospace;
-  font-size: 15px;
-  line-height: 1.4;
+  margin: 2px;
+  padding: 2px 4px;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1.3;
   resize: none;
   outline: none;
   -webkit-font-smoothing: none;
   font-smooth: never;
+  color: #000000;
 }
 
-/* Terminal styles */
+/* Sunken border wrapper for notepad */
+.win98-window-body .notepad-content {
+  box-shadow: 
+    inset 1px 1px 0 0 #808080,
+    inset 2px 2px 0 0 #404040,
+    inset -1px -1px 0 0 #dfdfdf,
+    inset -2px -2px 0 0 #ffffff;
+}
+
+/* Terminal styles - Authentic DOS/Command Prompt look */
 .terminal-content {
-  background-color: black;
+  background-color: #000000;
   color: #c0c0c0;
-  font-family: 'Fixedsys', 'Lucida Console', 'Courier New', monospace;
-  font-size: 15px;
-  line-height: 1.4;
-  padding: 12px;
-  min-height: 300px;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1.3;
+  padding: 4px 6px;
+  min-height: 200px;
   white-space: pre-wrap;
   -webkit-font-smoothing: none;
   font-smooth: never;
+  overflow: auto;
 }
 
 .terminal-content .prompt {
@@ -1568,118 +2588,1091 @@ body {
   box-shadow: none !important;
 }
 
-/* Projects explorer styles */
+/* Projects explorer styles - Authentic Win98 Explorer */
 .explorer-content {
-  background-color: white;
-  min-height: 300px;
+  background-color: #ffffff;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
 }
 
 .explorer-toolbar {
-  padding: 4px;
-  border-bottom: 1px solid #808080;
+  padding: 2px 4px;
+  background-color: #c0c0c0;
   display: flex;
-  gap: 8px;
+  gap: 4px;
+  flex-shrink: 0;
+  /* Toolbar bottom border */
+  border-bottom: 1px solid #808080;
+  box-shadow: 0 1px 0 0 #ffffff;
 }
 
 .explorer-address {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 4px;
-  border-bottom: 1px solid #808080;
+  padding: 2px 4px;
   background-color: #c0c0c0;
+  flex-shrink: 0;
+}
+
+.explorer-address-label {
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  margin-right: 4px;
 }
 
 .explorer-address input {
   flex: 1;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  padding: 2px 4px;
+  background-color: #ffffff;
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: inset 1px 1px 0 0 #404040;
 }
 
 .explorer-files {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
-  padding: 20px;
+  gap: 8px;
+  padding: 8px;
+  background-color: #ffffff;
+  flex: 1;
+  align-content: flex-start;
+  overflow: auto;
 }
 
 .explorer-file {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100px;
+  width: 64px;
   cursor: pointer;
-  padding: 6px;
+  padding: 3px;
+  border: 1px solid transparent;
 }
 
 .explorer-file:hover {
   background-color: #000080;
-  color: white;
+  color: #ffffff;
+}
+
+.explorer-file:hover span {
+  color: #ffffff;
+}
+
+.explorer-file.selected {
+  background-color: #000080;
+}
+
+.explorer-file.selected span {
+  color: #ffffff;
 }
 
 .explorer-file img {
-  width: 48px;
-  height: 48px;
-  margin-bottom: 6px;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 3px;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
 
 .explorer-file span {
-  font-size: 14px;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
   text-align: center;
   word-wrap: break-word;
+  max-width: 64px;
+  line-height: 1.2;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  color: #000000;
 }
 
-/* Contact/Email styles */
+/* ================================
+   AUTHENTIC WIN98 BUTTONS
+   ================================ */
+
+.win98-btn,
+button.win98-btn {
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  padding: 4px 12px;
+  min-width: 75px;
+  height: 23px;
+  background-color: #c0c0c0;
+  color: #000000;
+  cursor: pointer;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  /* Classic raised button border */
+  border: 1px solid;
+  border-color: #dfdfdf #404040 #404040 #dfdfdf;
+  box-shadow:
+    inset 1px 1px 0 0 #ffffff,
+    inset -1px -1px 0 0 #808080;
+}
+
+.win98-btn:hover,
+button.win98-btn:hover {
+  background-color: #d4d4d4;
+}
+
+.win98-btn:active,
+button.win98-btn:active {
+  border-color: #404040 #dfdfdf #dfdfdf #404040;
+  box-shadow:
+    inset -1px -1px 0 0 #ffffff,
+    inset 1px 1px 0 0 #808080;
+  padding: 5px 11px 3px 13px;
+}
+
+.win98-btn:focus,
+button.win98-btn:focus {
+  outline: 1px dotted #000000;
+  outline-offset: -4px;
+}
+
+/* Default/primary button - has extra border */
+.win98-btn-default {
+  border: 2px solid #000000;
+  padding: 3px 11px;
+}
+
+/* ================================
+   AUTHENTIC WIN98 TEXT INPUTS
+   ================================ */
+
+.win98-input,
+input.win98-input,
+textarea.win98-input {
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  padding: 3px 4px;
+  background-color: #ffffff;
+  color: #000000;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  /* Sunken field border */
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: inset 1px 1px 0 0 #404040;
+}
+
+.win98-input:focus,
+input.win98-input:focus,
+textarea.win98-input:focus {
+  outline: none;
+}
+
+/* Contact/Email styles - Enhanced with Win98 styling */
 .email-content {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
+  gap: 6px;
+  padding: 10px;
+  background-color: #c0c0c0;
 }
 
 .email-field {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .email-field label {
-  min-width: 60px;
-  font-size: 14px;
+  min-width: 50px;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
 }
 
 .email-field input {
   flex: 1;
-  font-size: 14px;
-  padding: 4px 6px;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  padding: 3px 4px;
+  background-color: #ffffff;
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: inset 1px 1px 0 0 #404040;
 }
 
 .email-body {
   flex: 1;
-  margin-top: 10px;
+  margin-top: 6px;
 }
 
 .email-body textarea {
   width: 100%;
-  min-height: 180px;
-  font-family: 'W95FA', 'MS Sans Serif', sans-serif;
-  font-size: 14px;
-  padding: 6px;
+  min-height: 160px;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  padding: 4px;
+  background-color: #ffffff;
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: inset 1px 1px 0 0 #404040;
+  resize: none;
 }
 
 .email-buttons {
   display: flex;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 8px;
+  justify-content: flex-end;
 }
 
-/* Status bar */
+.email-buttons button {
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  padding: 4px 12px;
+  min-width: 75px;
+  height: 23px;
+  background-color: #c0c0c0;
+  cursor: pointer;
+  border: 1px solid;
+  border-color: #dfdfdf #404040 #404040 #dfdfdf;
+  box-shadow:
+    inset 1px 1px 0 0 #ffffff,
+    inset -1px -1px 0 0 #808080;
+}
+
+.email-buttons button:active {
+  border-color: #404040 #dfdfdf #dfdfdf #404040;
+  box-shadow:
+    inset -1px -1px 0 0 #ffffff,
+    inset 1px 1px 0 0 #808080;
+}
+
+/* ================================
+   AUTHENTIC WIN98 STATUS BAR
+   ================================ */
+
 .status-bar {
   margin-top: auto;
+  background-color: #c0c0c0;
+  border-top: 1px solid #808080;
+  display: flex;
+  align-items: stretch;
+  min-height: 18px;
+  padding: 1px;
+  gap: 2px;
+}
+
+.status-bar-field {
+  /* Sunken field appearance */
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  padding: 1px 4px;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  display: flex;
+  align-items: center;
+  background-color: #c0c0c0;
+}
+
+/* Resize grip in status bar */
+.status-bar::after {
+  content: '';
+  width: 16px;
+  flex-shrink: 0;
+}
+
+/* ================================
+   AUTHENTIC WIN98 SCROLLBARS
+   ================================ */
+
+/* Scrollbar styling for webkit browsers */
+.win98-window-body ::-webkit-scrollbar,
+.notepad-content::-webkit-scrollbar,
+.terminal-content::-webkit-scrollbar,
+.explorer-content::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+.win98-window-body ::-webkit-scrollbar-track,
+.notepad-content::-webkit-scrollbar-track,
+.terminal-content::-webkit-scrollbar-track,
+.explorer-content::-webkit-scrollbar-track {
+  background: #c0c0c0;
+  /* Subtle checkerboard pattern like Win98 */
+  background-image: 
+    linear-gradient(45deg, #dfdfdf 25%, transparent 25%), 
+    linear-gradient(-45deg, #dfdfdf 25%, transparent 25%), 
+    linear-gradient(45deg, transparent 75%, #dfdfdf 75%), 
+    linear-gradient(-45deg, transparent 75%, #dfdfdf 75%);
+  background-size: 2px 2px;
+  background-position: 0 0, 0 1px, 1px -1px, -1px 0px;
+}
+
+.win98-window-body ::-webkit-scrollbar-thumb,
+.notepad-content::-webkit-scrollbar-thumb,
+.terminal-content::-webkit-scrollbar-thumb,
+.explorer-content::-webkit-scrollbar-thumb {
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #dfdfdf #808080 #808080 #dfdfdf;
+  box-shadow:
+    inset 1px 1px 0 0 #ffffff,
+    inset -1px -1px 0 0 #404040;
+}
+
+.win98-window-body ::-webkit-scrollbar-thumb:hover,
+.notepad-content::-webkit-scrollbar-thumb:hover,
+.terminal-content::-webkit-scrollbar-thumb:hover,
+.explorer-content::-webkit-scrollbar-thumb:hover {
+  background: #d4d4d4;
+}
+
+.win98-window-body ::-webkit-scrollbar-thumb:active,
+.notepad-content::-webkit-scrollbar-thumb:active,
+.terminal-content::-webkit-scrollbar-thumb:active,
+.explorer-content::-webkit-scrollbar-thumb:active {
+  border-color: #808080 #dfdfdf #dfdfdf #808080;
+  box-shadow:
+    inset -1px -1px 0 0 #ffffff,
+    inset 1px 1px 0 0 #404040;
+}
+
+.win98-window-body ::-webkit-scrollbar-button,
+.notepad-content::-webkit-scrollbar-button,
+.terminal-content::-webkit-scrollbar-button,
+.explorer-content::-webkit-scrollbar-button {
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #dfdfdf #808080 #808080 #dfdfdf;
+  box-shadow:
+    inset 1px 1px 0 0 #ffffff,
+    inset -1px -1px 0 0 #404040;
+  width: 16px;
+  height: 16px;
+}
+
+.win98-window-body ::-webkit-scrollbar-button:active,
+.notepad-content::-webkit-scrollbar-button:active,
+.terminal-content::-webkit-scrollbar-button:active,
+.explorer-content::-webkit-scrollbar-button:active {
+  border-color: #808080 #dfdfdf #dfdfdf #808080;
+  box-shadow:
+    inset -1px -1px 0 0 #ffffff,
+    inset 1px 1px 0 0 #404040;
+}
+
+/* Scrollbar corner */
+.win98-window-body ::-webkit-scrollbar-corner,
+.notepad-content::-webkit-scrollbar-corner,
+.terminal-content::-webkit-scrollbar-corner,
+.explorer-content::-webkit-scrollbar-corner {
+  background: #c0c0c0;
+}
+
+/* ================================
+   WIN98 CONTENT AREAS - Sunken panels
+   ================================ */
+
+/* Explorer/file list white content area */
+.explorer-content {
+  background-color: #ffffff;
+  /* Sunken border */
+  box-shadow: 
+    inset 1px 1px 0 0 #808080,
+    inset 2px 2px 0 0 #404040,
+    inset -1px -1px 0 0 #dfdfdf,
+    inset -2px -2px 0 0 #ffffff;
+  margin: 2px;
+}
+
+/* Terminal sunken area */
+.terminal-content {
+  /* Sunken border */
+  box-shadow: 
+    inset 1px 1px 0 0 #808080,
+    inset 2px 2px 0 0 #404040,
+    inset -1px -1px 0 0 #dfdfdf,
+    inset -2px -2px 0 0 #ffffff;
+  margin: 2px;
 }
 
 /* Boot screen cursor blink animation */
 @keyframes blink {
   0%, 50% { opacity: 1; }
   51%, 100% { opacity: 0; }
+}
+
+/* ================================
+   INTERNET EXPLORER BROWSER STYLES
+   ================================ */
+
+.ie-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  background-color: #c0c0c0;
+  border-bottom: 1px solid #808080;
+  box-shadow: 0 1px 0 0 #fff;
+}
+
+.ie-toolbar-btn {
+  display: inline-block;
+  padding: 3px 8px;
+  min-width: 45px;
+  height: auto;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  color: #000000;
+  background-color: #c0c0c0;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.ie-toolbar-btn:hover:not(:disabled) {
+  border-color: #fff #808080 #808080 #fff;
+}
+
+.ie-toolbar-btn:active:not(:disabled) {
+  border-color: #808080 #fff #fff #808080;
+}
+
+.ie-toolbar-btn:disabled {
+  color: #808080;
+  cursor: default;
+}
+
+.ie-toolbar-separator {
+  width: 1px;
+  height: 22px;
+  background-color: #808080;
+  margin: 0 4px;
+  box-shadow: 1px 0 0 0 #fff;
+}
+
+.ie-address-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px;
+  background-color: #c0c0c0;
+  border-bottom: 1px solid #808080;
+  box-shadow: 0 1px 0 0 #fff;
+}
+
+.ie-address-label {
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  margin-right: 4px;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.ie-address-input {
+  flex: 1;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  padding: 2px 4px;
+  border: 2px solid;
+  border-color: #808080 #fff #fff #808080;
+  box-shadow: inset 1px 1px 0 0 #404040;
+  background-color: #fff;
+  color: #000;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+/* Win98 style select dropdown for Time Travel */
+.ie-toolbar select {
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  padding: 2px 4px;
+  border: 2px solid;
+  border-color: #808080 #fff #fff #808080;
+  background-color: #fff;
+  color: #000;
+  cursor: pointer;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  min-width: 55px;
+}
+
+.ie-toolbar select:focus {
+  outline: 1px dotted #000;
+  outline-offset: -3px;
+}
+
+.ie-links-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 4px;
+  background-color: #c0c0c0;
+  border-bottom: 1px solid #808080;
+  box-shadow: 0 1px 0 0 #fff;
+  font-family: 'W95FA', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 11px;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.ie-link {
+  color: #0000ff;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ie-link:hover {
+  color: #ff0000;
+}
+
+.ie-content-area {
+  flex: 1;
+  border: 2px solid;
+  border-color: #808080 #fff #fff #808080;
+  margin: 2px;
+  overflow: hidden;
+  background-color: #fff;
+  box-shadow: inset 1px 1px 0 0 #404040;
+}
+
+.ie-loading-bar {
+  width: 40%;
+  height: 100%;
+  background-color: #000080;
+  animation: ieLoadingBar 1s ease-in-out infinite;
+}
+
+@keyframes ieLoadingBar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}
+
+/* ================================
+   CLIPPY - Office Assistant (Custom Implementation)
+   ================================ */
+
+/* Clippy agent container - rendered inside CRT container */
+.clippy {
+  z-index: 900 !important; /* Below CRT overlay effects but above desktop content */
+  cursor: grab !important;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: auto;
+}
+
+.clippy:hover {
+  filter: brightness(1.08);
+}
+
+.clippy.clippy-dragging,
+.clippy:active {
+  cursor: grabbing !important;
+}
+
+/* Clippy speech balloon - CodyOS 95 Office Assistant style */
+.clippy-balloon {
+  position: absolute;
+  z-index: 800; /* Below CRT effects but above desktop content */
+  background: #ffffe1;
+  border: 1px solid #000;
+  border-radius: 3px;
+  padding: 0;
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+  max-width: 200px;
+  min-width: 100px;
+  opacity: 0;
+  transition: opacity 0.15s ease-out, background 0.1s ease;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Balloon content area */
+.clippy-balloon-content {
+  font-family: 'W95FA', 'MS Sans Serif', 'Segoe UI', Tahoma, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #000;
+  padding: 8px 10px;
+  word-wrap: break-word;
+  /* Disable font smoothing for authentic retro look */
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: unset;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+}
+
+/* Balloon tip (speech bubble pointer) */
+.clippy-balloon-tip {
+  position: absolute;
+  bottom: -8px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 8px solid #000;
+}
+
+.clippy-balloon-tip::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: -7px;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 7px solid #ffffe1;
+}
+
+/* Balloon tip when shown below Clippy (pointing up) */
+.clippy-balloon.clippy-balloon-bottom .clippy-balloon-tip {
+  bottom: auto;
+  top: -8px;
+  border-top: none;
+  border-bottom: 8px solid #000;
+}
+
+.clippy-balloon.clippy-balloon-bottom .clippy-balloon-tip::after {
+  top: auto;
+  bottom: -9px;
+  border-top: none;
+  border-bottom: 7px solid #ffffe1;
+}
+
+/* Clickable balloon content - add hover effect */
+.clippy-balloon-content:hover {
+  background: #ffffc8;
+}
+
+/* Balloon buttons container */
+.clippy-balloon-buttons {
+  display: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 10px 8px;
+  border-top: 1px solid #d4d0c8;
+  background: #f0f0f0;
+  justify-content: flex-end;
+}
+
+/* Individual balloon button - CodyOS 95 style */
+.clippy-balloon-btn {
+  font-family: 'W95FA', 'MS Sans Serif', Tahoma, sans-serif;
+  font-size: 11px;
+  padding: 3px 12px;
+  min-width: 60px;
+  background: #c0c0c0;
+  border: 2px outset #dfdfdf;
+  cursor: pointer;
+  color: #000;
+  text-align: center;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: unset;
+}
+
+.clippy-balloon-btn:hover {
+  background: #d4d0c8;
+}
+
+.clippy-balloon-btn:active {
+  border-style: inset;
+  padding: 4px 11px 2px 13px;
+}
+
+/* Primary button - slightly darker/emphasized */
+.clippy-balloon-btn-primary {
+  background: #d4d0c8;
+  font-weight: bold;
+}
+
+.clippy-balloon-btn:focus {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+
+/* Clippy context menu - CodyOS 95 style */
+.clippy-context-menu {
+  position: absolute;
+  z-index: 950;
+  background: #c0c0c0;
+  border: 2px outset #dfdfdf;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+  padding: 2px 0;
+  min-width: 120px;
+  font-family: 'W95FA', 'MS Sans Serif', Tahoma, sans-serif;
+  font-size: 11px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.clippy-context-menu-item {
+  padding: 4px 20px 4px 8px;
+  cursor: default;
+  white-space: nowrap;
+  color: #000;
+}
+
+.clippy-context-menu-item:hover {
+  background: #000080;
+  color: #fff;
+}
+
+/* Clippy moving animation */
+.clippy.clippy-moving {
+  transition: none; /* Disable transitions during programmatic movement */
+}
+
+/* Subtle shadow effect when moving */
+.clippy.clippy-moving::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 10%;
+  width: 80%;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 50%;
+  filter: blur(3px);
+  animation: clippy-shadow-pulse 0.3s ease-in-out infinite;
+}
+
+@keyframes clippy-shadow-pulse {
+  0%, 100% { transform: scaleX(1); opacity: 0.15; }
+  50% { transform: scaleX(0.85); opacity: 0.1; }
+}
+
+/* ================================
+   CODYOS 95 SHUTDOWN DIALOG
+   ================================ */
+
+.shutdown-dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 993; /* Below CRT effects (995+) so it receives the CRT treatment */
+  animation: dialog-overlay-fade 0.15s ease-out;
+}
+
+@keyframes dialog-overlay-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Shutdown dialog uses the authentic win98-window structure */
+.shutdown-dialog.win98-window {
+  min-width: auto;
+  min-height: auto;
+  width: 340px;
+  animation: dialog-pop 0.15s ease-out;
+}
+
+@keyframes dialog-pop {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Dialog body content */
+.shutdown-dialog-body {
+  padding: 16px 12px 12px;
+  background: #c0c0c0;
+}
+
+.shutdown-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.shutdown-dialog-icon {
+  flex-shrink: 0;
+}
+
+.shutdown-dialog-question {
+  font-size: 11px;
+  color: #000;
+  padding-top: 6px;
+  line-height: 1.4;
+  font-family: 'W95FA', 'MS Sans Serif', Tahoma, sans-serif;
+}
+
+/* Authentic Win95 dropdown select */
+.shutdown-select-container {
+  margin-bottom: 16px;
+  padding-left: 44px;
+}
+
+.shutdown-select {
+  width: 100%;
+  height: 22px;
+  padding: 2px 4px;
+  background: #ffffff;
+  border: none;
+  font-family: 'W95FA', 'MS Sans Serif', Tahoma, sans-serif;
+  font-size: 11px;
+  color: #000;
+  cursor: pointer;
+  /* Authentic Win95 inset border */
+  box-shadow: 
+    inset 1px 1px 0 0 #808080,
+    inset 2px 2px 0 0 #404040,
+    inset -1px -1px 0 0 #dfdfdf,
+    inset -2px -2px 0 0 #ffffff;
+}
+
+.shutdown-select:focus {
+  outline: none;
+  background: #000080;
+  color: #ffffff;
+}
+
+.shutdown-select option {
+  background: #ffffff;
+  color: #000;
+  padding: 2px 4px;
+}
+
+/* Button row */
+.shutdown-dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+/* Win95 authentic button styling */
+.win95-button {
+  min-width: 75px;
+  height: 23px;
+  padding: 0 12px;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  font-family: 'W95FA', 'MS Sans Serif', Tahoma, sans-serif;
+  font-size: 11px;
+  color: #000;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 
+    inset 1px 1px 0 0 #dfdfdf,
+    inset -1px -1px 0 0 #404040;
+}
+
+.win95-button:hover {
+  background: #d4d4d4;
+}
+
+.win95-button:active {
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: 
+    inset -1px -1px 0 0 #dfdfdf,
+    inset 1px 1px 0 0 #404040;
+  padding: 1px 11px 0 13px;
+}
+
+.win95-button:focus {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+
+/* Default button - has black border */
+.shutdown-btn-default {
+  position: relative;
+}
+
+.shutdown-btn-default::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 1px solid #000;
+}
+
+/* ================================
+   CODYOS 95 SHUTDOWN SCREENS
+   ================================ */
+
+/* "Windows is shutting down" screen */
+.shutdown-saving-screen {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #000080 0%, #0000aa 50%, #000080 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  z-index: 99999;
+}
+
+.shutdown-saving-logo {
+  margin-bottom: 10px;
+}
+
+.shutdown-saving-logo .codyos-flag {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.shutdown-saving-logo .flag-row {
+  display: flex;
+  gap: 3px;
+}
+
+.shutdown-saving-logo .flag-square {
+  width: 32px;
+  height: 32px;
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+}
+
+.shutdown-saving-logo .flag-square.red { 
+  background: linear-gradient(135deg, #ff0000, #cc0000); 
+}
+.shutdown-saving-logo .flag-square.green { 
+  background: linear-gradient(135deg, #00bb00, #008800); 
+}
+.shutdown-saving-logo .flag-square.blue { 
+  background: linear-gradient(135deg, #0066ff, #0044cc); 
+}
+.shutdown-saving-logo .flag-square.yellow { 
+  background: linear-gradient(135deg, #ffcc00, #cc9900); 
+}
+
+.shutdown-saving-title {
+  font-family: 'W95FA', 'MS Sans Serif', Tahoma, sans-serif;
+  font-size: 18px;
+  color: #ffffff;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.shutdown-progress-container {
+  width: 280px;
+}
+
+.shutdown-progress-bar {
+  height: 20px;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  padding: 3px;
+  display: flex;
+  gap: 2px;
+}
+
+.shutdown-progress-block {
+  width: 12px;
+  height: 100%;
+  background: #000080;
+  flex-shrink: 0;
+}
+
+.shutdown-saving-message {
+  font-family: 'W95FA', 'MS Sans Serif', Tahoma, sans-serif;
+  font-size: 11px;
+  color: #aaaaff;
+  text-align: center;
+  min-height: 16px;
+  font-style: italic;
+}
+
+.shutdown-saving-footer {
+  font-family: 'W95FA', 'MS Sans Serif', Tahoma, sans-serif;
+  font-size: 12px;
+  color: #ffffff;
+  margin-top: 20px;
+}
+
+/* Final "safe to turn off" screen */
+.shutdown-screen {
+  width: 100%;
+  height: 100%;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  z-index: 99999;
+  position: relative;
+}
+
+.shutdown-final {
+  animation: shutdown-fade-in 1s ease-out;
+}
+
+@keyframes shutdown-fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.shutdown-logo {
+  opacity: 0.9;
+  animation: shutdown-logo-glow 3s ease-in-out infinite;
+}
+
+@keyframes shutdown-logo-glow {
+  0%, 100% { filter: drop-shadow(0 0 15px rgba(255, 165, 0, 0.2)); }
+  50% { filter: drop-shadow(0 0 25px rgba(255, 165, 0, 0.4)); }
+}
+
+.shutdown-logo svg {
+  image-rendering: pixelated;
+}
+
+.shutdown-text {
+  font-family: 'W95FA', 'MS Sans Serif', Tahoma, sans-serif;
+  font-size: 22px;
+  color: #ff9900;
+  text-align: center;
+  text-shadow: 0 0 10px rgba(255, 165, 0, 0.5);
+  line-height: 1.5;
+}
+
+.shutdown-hint {
+  font-family: 'W95FA', 'MS Sans Serif', Tahoma, sans-serif;
+  font-size: 11px;
+  color: #666;
+  margin-top: 40px;
+  animation: shutdown-hint-pulse 2s ease-in-out infinite;
+}
+
+@keyframes shutdown-hint-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.9; }
+}
+
+/* Power LED states */
+.power-led.off {
+  background: #222;
+  box-shadow: none;
+  animation: none;
+}
+
+/* Shutdown mode - subtle dim effect */
+.crt-container.shutdown-mode .crt-glow {
+  opacity: 0.3;
+}
+
+.crt-container.shutdown-mode .crt-scanlines {
+  opacity: 0.15;
 }
